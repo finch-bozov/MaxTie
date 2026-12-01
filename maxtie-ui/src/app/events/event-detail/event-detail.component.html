@@ -1,0 +1,181 @@
+<div class="page" *ngIf="event$ | async as event">
+  <div class="page-header">
+    <button mat-icon-button (click)="nav.back('/app/events')"><mat-icon>arrow_back</mat-icon></button>
+    <h2>{{ event.location }}</h2>
+    <div class="actions">
+      <button mat-stroked-button *ngIf="isSeries(event)" (click)="openHistory(event)">
+        <mat-icon>history</mat-icon> Past occurrences
+      </button>
+      <button mat-stroked-button *ngIf="canEdit(event) && event.status !== 'Cancelled'" [routerLink]="['/app/events', event.id, 'edit']">
+        <mat-icon>edit</mat-icon> Edit
+      </button>
+      <button mat-stroked-button *ngIf="canEdit(event) && event.status !== 'Cancelled'" (click)="openInvite(event)">
+        <mat-icon>person_add</mat-icon> Invite players
+      </button>
+      <button mat-stroked-button color="warn" *ngIf="canEdit(event) && event.status !== 'Cancelled'" (click)="openCancelDialog(event.id)">
+        <mat-icon>cancel</mat-icon> Cancel
+      </button>
+      <button mat-flat-button color="primary"
+        *ngIf="canEdit(event) && event.status === 'Cancelled' && isUpcoming(event)"
+        (click)="reinstate(event.id)">
+        <mat-icon>restart_alt</mat-icon> Reinstate
+      </button>
+      <button mat-flat-button (click)="register(event.id)"
+        *ngIf="canRegister(event)" [disabled]="registerDisabled(event)">
+        <mat-icon>how_to_reg</mat-icon> {{ registerLabel(event) }}
+      </button>
+      <button mat-flat-button color="primary"
+        *ngIf="event.status === 'Finished' && attended(event)"
+        (click)="openFeedback(event)">
+        <mat-icon>rate_review</mat-icon> {{ myFeedback ? 'Edit feedback' : 'Feedback' }}
+      </button>
+      <button mat-stroked-button
+        *ngIf="canEdit(event) && event.status === 'Finished'"
+        (click)="openFeedbackSummary(event)">
+        <mat-icon>insights</mat-icon> View feedback
+      </button>
+    </div>
+  </div>
+
+  <!-- Row 1: Details | Registered Players -->
+  <div class="two-col">
+    <mat-card>
+      <mat-card-header><mat-card-title>Details</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <div class="detail-row"><mat-icon matTooltip="Date & Time">schedule</mat-icon> {{ event.datetime | date:'EEE, MMM d, y · HH:mm' }}</div>
+        <div class="detail-row"><mat-icon matTooltip="Match Type">sports_soccer</mat-icon> {{ event.matchType }}</div>
+        <div class="detail-row"><mat-icon matTooltip="Players">group</mat-icon> {{ totalPlayers(event) }} / {{ event.maxPlayers }} players</div>
+        <div class="detail-row" *ngIf="event.region"><mat-icon matTooltip="Region">location_on</mat-icon> {{ event.region }}</div>
+        <div class="detail-row" *ngIf="event.mapsLink">
+          <mat-icon matTooltip="Location on map">map</mat-icon>
+          <a [href]="event.mapsLink" target="_blank" rel="noopener noreferrer" class="maps-link">
+            View on map <mat-icon class="ext-icon">open_in_new</mat-icon>
+          </a>
+        </div>
+        <div class="detail-row" *ngIf="event.pitchPrice"><mat-icon matTooltip="Pitch Price">payments</mat-icon> {{ event.pitchPrice | number:'1.2-2' }} €</div>
+        <div class="detail-row" *ngIf="event.language"><mat-icon matTooltip="Language">language</mat-icon> {{ event.language }}</div>
+        <div class="detail-row" *ngIf="event.recurrenceType !== 'None'"><mat-icon matTooltip="Recurrence">repeat</mat-icon> {{ event.recurrenceType }}</div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header><mat-card-title>Registered Players</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <div class="player-cards registered-list">
+          <app-player-card *ngFor="let p of event.players"
+            [player]="p" [removable]="canEdit(event)" (remove)="removePlayer(event.id, $event)" />
+          <p *ngIf="event.players.length === 0" class="empty">No players registered yet.</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <mat-divider class="section-divider" />
+
+  <!-- Flags row -->
+  <div class="flags">
+    <mat-chip [highlighted]="event.isOpen">{{ event.isOpen ? 'Open for registration' : 'Closed' }}</mat-chip>
+    <mat-chip *ngIf="event.waitlistEnabled">Waitlist On</mat-chip>
+    <mat-chip *ngIf="event.waitlistEnabled && event.waitlistCount > 0"
+      class="clickable" (click)="openWaitlist(event)"
+      matTooltip="View waitlist">
+      <mat-icon class="chip-icon">people</mat-icon>
+      {{ event.waitlistCount }} on waitlist
+    </mat-chip>
+    <mat-chip *ngIf="isFull(event)" highlighted>Full</mat-chip>
+  </div>
+
+  <!-- Screen switcher: Lineups vs Match Events -->
+  <mat-button-toggle-group [value]="activeTab" (change)="activeTab = $event.value"
+    class="tab-toggle" aria-label="Event view">
+    <mat-button-toggle value="lineups">
+      <mat-icon>groups</mat-icon> Lineups
+    </mat-button-toggle>
+    <mat-button-toggle value="events">
+      <mat-icon>timeline</mat-icon> Match Events
+    </mat-button-toggle>
+  </mat-button-toggle-group>
+
+  <!-- ============ LINEUPS SCREEN ============ -->
+  <ng-container *ngIf="activeTab === 'lineups'">
+    <!-- Teams side by side, with Edit teams aligned to their top -->
+    <div class="teams-section">
+      <button class="edit-teams-btn" mat-stroked-button
+        *ngIf="canEdit(event) && event.status !== 'Cancelled'" (click)="openEditTeams(event)">
+        <mat-icon>groups</mat-icon> Edit teams
+      </button>
+      <div class="two-col teams">
+        <mat-card class="teams-card" *ngFor="let team of sortedTeams(event)">
+          <mat-card-header>
+            <mat-card-title>{{ team.name }}</mat-card-title>
+            <mat-card-subtitle>{{ team.side | titlecase }}</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="player-cards">
+              <app-player-card *ngFor="let p of team.players" [player]="p" />
+              <mat-card class="guest-card" *ngFor="let g of team.guestPlayers">
+                <mat-card-content>
+                  <mat-icon class="guest-icon">person_outline</mat-icon>
+                  <div class="info">
+                    <div class="name">{{ g }}</div>
+                    <div class="username">guest</div>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+              <p *ngIf="team.players.length === 0 && team.guestPlayers.length === 0" class="empty">No players assigned.</p>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ============ MATCH EVENTS SCREEN ============ -->
+  <ng-container *ngIf="activeTab === 'events'">
+    <mat-card class="match-card">
+      <mat-card-header>
+        <mat-card-title>Match</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <!-- Score -->
+        <div class="score-row">
+          <span class="score" *ngIf="displayScore() as s; else noScore">{{ s }}</span>
+          <ng-template #noScore><span class="score muted">No score yet</span></ng-template>
+          <span class="score-hint" *ngIf="hasManualScore" matTooltip="Set manually; clear to use the goal-derived score">(manual)</span>
+          <button mat-icon-button *ngIf="canLogMatchEvents(event)" (click)="editScore(event)" matTooltip="Set score manually">
+            <mat-icon>edit</mat-icon>
+          </button>
+        </div>
+
+        <!-- Log actions -->
+        <div class="log-actions" *ngIf="canLogMatchEvents(event)">
+          <button mat-stroked-button (click)="openLog(event, 'Goal')"><mat-icon>sports_soccer</mat-icon> Goal</button>
+          <button mat-stroked-button (click)="openLog(event, 'Substitution')"><mat-icon>swap_horiz</mat-icon> Sub</button>
+          <button mat-stroked-button (click)="openLog(event, 'Yellow Card')"><mat-icon class="yellow">square</mat-icon> Yellow</button>
+          <button mat-stroked-button (click)="openLog(event, 'Red Card')"><mat-icon class="red">square</mat-icon> Red</button>
+        </div>
+
+        <!-- Timeline (insertion order; '-' when no minute) -->
+        <ul class="timeline" *ngIf="timeline && timeline.events.length > 0; else noEvents">
+          <li class="timeline-row" *ngFor="let me of timeline.events">
+            <span class="minute">{{ me.minute != null ? me.minute + "'" : '-' }}</span>
+            <mat-icon class="kind-icon"
+              [class.yellow]="me.kind === 'Yellow Card'"
+              [class.red]="me.kind === 'Red Card'">{{ matchEventIcon(me.kind) }}</mat-icon>
+            <span class="desc">
+              <strong>{{ me.primaryLabel }}</strong>
+              <ng-container *ngIf="me.kind === 'Goal' && me.secondaryLabel"> (assist: {{ me.secondaryLabel }})</ng-container>
+              <ng-container *ngIf="me.kind === 'Substitution'"> <mat-icon class="inline">arrow_upward</mat-icon> / {{ me.secondaryLabel }} <mat-icon class="inline">arrow_downward</mat-icon></ng-container>
+              <span class="team-tag">· {{ me.eventTeamName }}</span>
+            </span>
+            <button mat-icon-button class="del" *ngIf="canLogMatchEvents(event)"
+              (click)="deleteMatchEvent(event, me)" matTooltip="Delete">
+              <mat-icon>close</mat-icon>
+            </button>
+          </li>
+        </ul>
+        <ng-template #noEvents><p class="empty">No match events logged yet.</p></ng-template>
+      </mat-card-content>
+    </mat-card>
+  </ng-container>
+</div>

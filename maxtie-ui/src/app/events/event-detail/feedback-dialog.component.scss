@@ -1,0 +1,18 @@
+mat-dialog-content { min-width: 420px; max-width: 560px; }
+
+.field { margin-bottom: 16px; }
+.field > label { display: block; font-weight: 500; margin-bottom: 6px; color: var(--text); }
+
+.stars { display: flex; gap: 2px; }
+.stars mat-icon { color: #f5b301; }
+
+.full { width: 100%; }
+
+.section-label { font-weight: 600; margin: 16px 0 8px; color: var(--text); }
+
+.rating-row { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.player-name { flex: 1; color: var(--text); }
+.username { color: var(--text-muted); font-size: 0.8rem; }
+.rating-select { width: 110px; }
+
+.empty { color: var(--text-muted); font-size: 0.85rem; }

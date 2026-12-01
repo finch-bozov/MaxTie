@@ -1,0 +1,32 @@
+<h2 mat-dialog-title>
+  <mat-icon class="warn-icon">warning</mat-icon>
+  Registration conflict
+</h2>
+<mat-dialog-content>
+  <p>
+    You are already registered for
+    {{ data.conflicts.length === 1 ? 'another upcoming match' : 'other upcoming matches' }}
+    that {{ data.conflicts.length === 1 ? 'is' : 'are' }} still going ahead.
+    Registering here may cause a double-booking.
+  </p>
+  <mat-list>
+    <a mat-list-item *ngFor="let e of data.conflicts"
+       [routerLink]="['/app/events', e.id]" (click)="ref.close()">
+      <mat-icon matListItemIcon>event_busy</mat-icon>
+      <span matListItemTitle>{{ e.location }}</span>
+      <span matListItemLine>
+        {{ e.datetime | date:'EEE, MMM d, y · HH:mm' }}
+        — {{ e.players.length }}/{{ e.maxPlayers }}
+      </span>
+    </a>
+  </mat-list>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="close('cancel')">Cancel registration</button>
+  <button mat-stroked-button color="warn" (click)="close('switch')">
+    Leave other &amp; register here
+  </button>
+  <button mat-flat-button color="primary" (click)="close('ignore')">
+    Ignore &amp; sign up
+  </button>
+</mat-dialog-actions>

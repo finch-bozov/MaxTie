@@ -1,0 +1,26 @@
+<h2 mat-dialog-title>
+  <mat-icon class="warn-icon">groups</mat-icon>
+  Already on another team
+</h2>
+<mat-dialog-content>
+  <p>
+    <strong>{{ data.playerName }}</strong> is currently a part of
+    {{ data.otherTeams.length === 1 ? 'team' : 'teams' }}:
+  </p>
+  <mat-list>
+    <mat-list-item *ngFor="let t of data.otherTeams">
+      <mat-icon matListItemIcon>shield</mat-icon>
+      <span matListItemTitle>{{ t.name }}</span>
+    </mat-list-item>
+  </mat-list>
+  <p>Add them to <strong>{{ data.targetTeamName }}</strong> as well?</p>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="close('cancel')">Cancel</button>
+  <button mat-stroked-button color="warn" (click)="close('switch')">
+    Join {{ data.targetTeamName }} &amp; leave other{{ data.otherTeams.length === 1 ? '' : 's' }}
+  </button>
+  <button mat-flat-button color="primary" (click)="close('ignore')">
+    Ignore &amp; join both
+  </button>
+</mat-dialog-actions>

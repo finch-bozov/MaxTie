@@ -1,0 +1,13 @@
+.page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+.team-card { cursor: pointer; transition: box-shadow 0.2s, border-color 0.18s; }
+.team-card:hover {
+  box-shadow: var(--shadow-lg) !important;
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+mat-card-content { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px 16px !important; }
+.team-logo { width: 72px; height: 72px; object-fit: contain; border-radius: 8px; }
+.team-logo-placeholder { font-size: 72px; width: 72px; height: 72px; color: var(--text-faint); }
+.team-name { font-weight: 600; font-size: 1rem; text-align: center; color: var(--text); }
+.empty { color: var(--text-muted); }
+.error { color: var(--warn); font-size: 0.9rem; padding: 16px; }

@@ -1,0 +1,7 @@
+.auth-container { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: var(--app-bg); padding: 24px 0; }
+.auth-card { width: 380px; padding: 16px; }
+mat-card-title { font-size: 1.8rem; font-weight: 700; color: var(--text); }
+form { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+button[type=submit] { height: 44px; }
+.error { color: var(--warn); font-size: 0.85rem; margin: 0; }
+mat-card-actions { justify-content: center; }

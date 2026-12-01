@@ -1,0 +1,50 @@
+# One-command setup:  docker compose up --build
+# App:      http://localhost:4200  (override with FRONTEND_PORT)
+# Optional overrides go in a .env file next to this one (see .env.example).
+
+services:
+  postgres:
+    image: 'postgres:16'
+    environment:
+      POSTGRES_DB: maxtie
+      POSTGRES_USER: maxtie
+      POSTGRES_PASSWORD: maxtie
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'   # exposed for local tooling / running the backend from an IDE
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U maxtie -d maxtie']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/maxtie
+      SPRING_DATASOURCE_USERNAME: maxtie
+      SPRING_DATASOURCE_PASSWORD: maxtie
+      # Dev-only default so it works out of the box. Set JWT_SECRET (>= 32 chars)
+      # in .env for anything that isn't a local demo.
+      APP_JWT_SECRET: ${JWT_SECRET:-maxtie-dev-only-jwt-secret-change-me-0123456789}
+      LOGGING_LEVEL_COM_MAXTIE: INFO
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY: INFO
+    ports:
+      - '${BACKEND_PORT:-8080}:8080'   # exposed so the API can be called directly (e.g. Postman)
+    volumes:
+      - uploads:/data/uploads
+
+  frontend:
+    build: ./maxtie-ui
+    depends_on:
+      - backend
+    ports:
+      - '${FRONTEND_PORT:-4200}:80'
+
+volumes:
+  pgdata:
+  uploads:

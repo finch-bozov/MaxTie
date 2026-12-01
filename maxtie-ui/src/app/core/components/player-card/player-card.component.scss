@@ -1,0 +1,32 @@
+.player-card { cursor: pointer; transition: box-shadow 0.2s, border-color 0.18s; }
+.player-card:hover {
+  box-shadow: var(--shadow-lg) !important;
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+
+.player-card mat-card-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px !important;
+}
+
+.avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.avatar-placeholder { font-size: 44px; width: 44px; height: 44px; color: var(--text-faint); flex-shrink: 0; }
+
+.info { flex: 1; min-width: 0; }
+.name { font-weight: 600; color: var(--text); }
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 2px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.rating .star { color: #f5b301; font-size: 16px; width: 16px; height: 16px; }
+.rating .count { color: var(--text-muted); }
+.no-rating { color: var(--text-faint); }
+
+.remove-btn { flex-shrink: 0; }

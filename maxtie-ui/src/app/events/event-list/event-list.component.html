@@ -1,0 +1,115 @@
+<div class="page">
+  <div class="page-header">
+    <div class="header-text">
+      <h2>Events</h2>
+      <p class="page-subtitle">Browse upcoming, ongoing and past matches.</p>
+    </div>
+    <span class="spacer"></span>
+    <button mat-flat-button class="accent-btn" routerLink="/app/events/new">
+      <mat-icon>add</mat-icon> Create Event
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="filters">
+        <mat-form-field appearance="outline">
+          <mat-label>Status</mat-label>
+          <mat-select formControlName="status">
+            <mat-option value="">Active (upcoming &amp; ongoing)</mat-option>
+            <mat-option *ngFor="let s of statuses" [value]="s">{{ s }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Match Type</mat-label>
+          <mat-select formControlName="matchType">
+            <mat-option value="">All</mat-option>
+            <mat-option *ngFor="let m of matchTypes" [value]="m">{{ m }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>From</mat-label>
+          <input matInput [matDatepicker]="fromPicker" formControlName="dateFrom" />
+          <mat-datepicker-toggle matIconSuffix [for]="fromPicker" />
+          <mat-datepicker #fromPicker />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>To</mat-label>
+          <input matInput [matDatepicker]="toPicker" formControlName="dateTo" />
+          <mat-datepicker-toggle matIconSuffix [for]="toPicker" />
+          <mat-datepicker #toPicker />
+        </mat-form-field>
+        <div class="filter-actions">
+          <mat-checkbox formControlName="registeredFor">
+            Registered for
+          </mat-checkbox>
+          <button mat-flat-button class="accent-btn" type="submit">
+            <mat-icon>filter_list</mat-icon> Apply
+          </button>
+          <button mat-stroked-button type="button" (click)="clearFilters()">
+            <mat-icon>refresh</mat-icon> Reset
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Event Cards -->
+  <ng-container *ngIf="page$ | async as pageData">
+    <div class="event-list">
+      <mat-card class="event-card" *ngFor="let event of pageData.content"
+        [routerLink]="['/app/events', event.id]">
+
+        <!-- date / time block -->
+        <div class="when">
+          <span class="status-chip" [class]="'status-' + statusClass(event.status)">{{ event.status }}</span>
+          <div class="time">{{ event.datetime | date:'h:mm a' }}</div>
+          <div class="date">{{ event.datetime | date:'MMM d, y' }}</div>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <!-- badge -->
+        <div class="badge">
+          <mat-icon>sports_soccer</mat-icon>
+        </div>
+
+        <!-- main info -->
+        <div class="info">
+          <div class="title">
+            {{ event.location }}
+            <mat-icon *ngIf="isRegistered(event)" class="registered-tick"
+              title="You are registered for this event">check_circle</mat-icon>
+          </div>
+          <div class="meta">
+            <span><mat-icon>location_on</mat-icon> {{ event.region || 'TBD' }}</span>
+          </div>
+          <div class="meta">
+            <span><mat-icon>sports_soccer</mat-icon> {{ event.matchType }}</span>
+            <span *ngIf="event.pitchPrice"><mat-icon>payments</mat-icon> {{ event.pitchPrice }} €</span>
+          </div>
+        </div>
+
+        <!-- registered count -->
+        <div class="count">
+          <mat-icon>group</mat-icon>
+          <div>
+            <div class="count-val">{{ totalPlayers(event) }} / {{ event.maxPlayers }}</div>
+            <div class="count-label">Registered</div>
+          </div>
+        </div>
+
+        <!-- score (finished) -->
+        <div class="score" *ngIf="event.status === 'Finished' && scoreFor(event) as s">
+          <mat-icon>scoreboard</mat-icon> {{ s }}
+        </div>
+      </mat-card>
+
+      <p *ngIf="pageData.content.length === 0" class="empty">No events found.</p>
+    </div>
+
+    <mat-paginator [length]="pageData.totalElements" [pageSize]="pageSize" [pageSizeOptions]="[5,10,20]"
+      (page)="onPage($event)" showFirstLastButtons />
+  </ng-container>
+</div>

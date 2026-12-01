@@ -1,0 +1,31 @@
+<div class="image-upload">
+  <!-- Preview when we have a value -->
+  <div class="preview" *ngIf="value && !uploading">
+    <img [src]="value" [alt]="label" />
+    <button mat-icon-button type="button" class="remove" (click)="remove()" [disabled]="disabled"
+      aria-label="Remove image">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Dropzone when empty -->
+  <div class="dropzone" *ngIf="!value && !uploading"
+    [class.drag-over]="dragOver"
+    (click)="fileInput.click()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onDrop($event)">
+    <mat-icon>cloud_upload</mat-icon>
+    <span>Click or drag an image to upload {{ label }}</span>
+    <span class="hint">PNG or JPG, up to 2MB</span>
+  </div>
+
+  <!-- Uploading -->
+  <div class="uploading" *ngIf="uploading">
+    <mat-spinner diameter="28"></mat-spinner>
+    <span>Uploading…</span>
+  </div>
+
+  <input #fileInput type="file" accept="image/png,image/jpeg" hidden (change)="onFileSelected($event)" />
+  <p class="error" *ngIf="error">{{ error }}</p>
+</div>

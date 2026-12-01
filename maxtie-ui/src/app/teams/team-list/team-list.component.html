@@ -1,0 +1,22 @@
+<div class="page">
+  <div class="page-header">
+    <h2>Teams</h2>
+    <button mat-flat-button routerLink="/app/teams/new">
+      <mat-icon>add</mat-icon> New Team
+    </button>
+  </div>
+  <div class="team-grid" *ngIf="teams$ | async as teams; else loading">
+    <mat-card class="team-card" *ngFor="let team of teams" [routerLink]="['/app/teams', team.id]">
+      <mat-card-content>
+        <img *ngIf="team.logo" [src]="team.logo" class="team-logo" alt="logo" />
+        <mat-icon *ngIf="!team.logo" class="team-logo-placeholder">shield</mat-icon>
+        <div class="team-name">{{ team.name }}</div>
+      </mat-card-content>
+    </mat-card>
+    <p *ngIf="teams.length === 0 && !error" class="empty">No teams yet.</p>
+    <p *ngIf="error" class="error">{{ error }}</p>
+  </div>
+  <ng-template #loading>
+    <p *ngIf="error" class="error">{{ error }}</p>
+  </ng-template>
+</div>

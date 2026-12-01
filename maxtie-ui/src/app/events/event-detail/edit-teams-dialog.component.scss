@@ -1,0 +1,15 @@
+mat-dialog-content { min-width: 420px; max-width: 560px; }
+.hint { color: var(--text-muted); font-size: 0.85rem; }
+.section-label { font-weight: 600; margin: 16px 0 8px; color: var(--text); }
+.assign-row { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.player { display: flex; align-items: center; gap: 6px; flex: 1; color: var(--text); }
+.player mat-icon { color: var(--text-faint); font-size: 20px; width: 20px; height: 20px; }
+.username { color: var(--text-muted); font-size: 0.8rem; }
+.team-select { width: 160px; }
+.guest-team { margin-bottom: 12px; }
+.guest-team-name { font-weight: 500; margin-bottom: 4px; color: var(--text); }
+.guest-input { width: 100%; }
+.empty { color: var(--text-muted); font-size: 0.85rem; }
+.count { font-size: 0.85rem; color: var(--text-muted); }
+.count.over { color: var(--warn); font-weight: 600; }
+.spacer { flex: 1; }

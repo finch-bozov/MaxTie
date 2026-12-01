@@ -1,0 +1,324 @@
+@use '@angular/material' as mat;
+
+/* ============================================================
+   MaxTie design system
+   Light + dark themes driven by [data-theme] on <html>.
+   A single green accent, soft cards, pill chips/buttons.
+   ============================================================ */
+
+html {
+  color-scheme: light;
+
+  /* Angular Material 3 theme: green primary, system-driven light/dark handled
+     by our own tokens below (we keep Material neutral and paint via vars). */
+  @include mat.theme((
+    color: (
+      primary: mat.$green-palette,
+      tertiary: mat.$green-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+}
+
+/* ---- Shared tokens (defaults = light) ---- */
+:root,
+html[data-theme='light'] {
+  color-scheme: light;
+
+  --accent:            #16a34a;
+  --accent-hover:      #15803d;
+  --accent-soft:       #dcfce7;
+  --accent-contrast:   #ffffff;
+
+  --app-bg:            #f4f6f8;
+  --surface:           #ffffff;
+  --surface-2:         #f8fafc;
+  --surface-raised:    #ffffff;
+  --sidebar-bg:        #ffffff;
+  --sidebar-fg:        #475569;
+  --sidebar-fg-muted:  #94a3b8;
+
+  --text:              #0f172a;
+  --text-muted:        #64748b;
+  --text-faint:        #94a3b8;
+
+  --border:            #e5e8ec;
+  --border-strong:     #d4d9df;
+
+  --info:              #2563eb;
+  --info-soft:         #dbeafe;
+  --warn:              #dc2626;
+  --warn-soft:         #fee2e2;
+  --neutral-chip-bg:   #f1f5f9;
+  --neutral-chip-fg:   #475569;
+
+  /* Per-status chip colors (original palette) */
+  --st-upcoming-bg:   #e3f2fd; --st-upcoming-fg:   #1565c0;  /* blue */
+  --st-ongoing-bg:    #e8f5e9; --st-ongoing-fg:    #2e7d32;  /* green */
+  --st-finished-bg:   #f3e5f5; --st-finished-fg:   #6a1b9a;  /* purple */
+  --st-cancelled-bg:  #fce4ec; --st-cancelled-fg:  #c62828;  /* red */
+
+  --radius:            14px;
+  --radius-sm:         10px;
+  --radius-pill:       999px;
+  --shadow-sm:         0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow:            0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-lg:         0 10px 30px rgba(15, 23, 42, 0.12);
+
+  /* Bind Material 3 system tokens to our palette so every Material component
+     (form fields, chips, checkboxes, button-toggles, dialogs, menus) uses our
+     high-contrast text/surface colors regardless of the OS color scheme. */
+  --mat-sys-surface:                  var(--surface);
+  --mat-sys-surface-container:        var(--surface);
+  --mat-sys-surface-container-low:    var(--surface-2);
+  --mat-sys-surface-container-high:   var(--surface);
+  --mat-sys-surface-container-highest: var(--surface-2);
+  --mat-sys-surface-container-lowest: var(--surface);
+  --mat-sys-surface-bright:           var(--surface);
+  --mat-sys-surface-dim:              var(--surface-2);
+  --mat-sys-background:               var(--surface);
+  --mat-sys-on-surface:               var(--text);
+  --mat-sys-on-surface-variant:       var(--text-muted);
+  --mat-sys-on-background:            var(--text);
+  --mat-sys-outline:                  var(--border-strong);
+  --mat-sys-outline-variant:          var(--border);
+}
+
+/* ---- Dark theme ---- */
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  --accent:            #22c55e;
+  --accent-hover:      #16a34a;
+  --accent-soft:       #14321f;
+  --accent-contrast:   #04120a;
+
+  --app-bg:            #0b0f14;
+  --surface:           #121820;
+  --surface-2:         #0f151c;
+  --surface-raised:    #161d26;
+  --sidebar-bg:        #0a0e12;
+  --sidebar-fg:        #cbd5e1;
+  --sidebar-fg-muted:  #64748b;
+
+  --text:              #e8edf2;
+  --text-muted:        #94a3b8;
+  --text-faint:        #64748b;
+
+  --border:            #1f2834;
+  --border-strong:     #2b3643;
+
+  --info:              #60a5fa;
+  --info-soft:         #16263f;
+  --warn:              #f87171;
+  --warn-soft:         #3a1c1c;
+  --neutral-chip-bg:   #1b2330;
+  --neutral-chip-fg:   #cbd5e1;
+
+  /* Per-status chip colors — muted bg + bright fg for dark mode */
+  --st-upcoming-bg:   #15263b; --st-upcoming-fg:   #60a5fa;  /* blue */
+  --st-ongoing-bg:    #14321f; --st-ongoing-fg:    #4ade80;  /* green */
+  --st-finished-bg:   #2a1b38; --st-finished-fg:   #c084fc;  /* purple */
+  --st-cancelled-bg:  #3a1c1c; --st-cancelled-fg:  #f87171;  /* red */
+
+  --shadow-sm:         0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow:            0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-lg:         0 10px 30px rgba(0, 0, 0, 0.55);
+
+  /* Bind Material 3 system tokens to the dark palette (see light block). */
+  --mat-sys-surface:                  var(--surface);
+  --mat-sys-surface-container:        var(--surface);
+  --mat-sys-surface-container-low:    var(--surface-2);
+  --mat-sys-surface-container-high:   var(--surface-raised);
+  --mat-sys-surface-container-highest: var(--surface-raised);
+  --mat-sys-surface-container-lowest: var(--surface-2);
+  --mat-sys-surface-bright:           var(--surface-raised);
+  --mat-sys-surface-dim:              var(--surface-2);
+  --mat-sys-background:               var(--surface);
+  --mat-sys-on-surface:               var(--text);
+  --mat-sys-on-surface-variant:       var(--text-muted);
+  --mat-sys-on-background:            var(--text);
+  --mat-sys-outline:                  var(--border-strong);
+  --mat-sys-outline-variant:          var(--border);
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--app-bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 { color: var(--text); margin: 0; }
+h2 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.01em; }
+
+a { color: var(--accent); }
+
+/* ============================================================
+   Page scaffolding (shared by every routed page)
+   ============================================================ */
+.page {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 28px 32px 48px;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+
+  h2 { flex: 0 0 auto; }
+  .spacer { flex: 1 1 auto; }
+}
+
+.page-subtitle { color: var(--text-muted); margin: -12px 0 22px; font-size: 0.95rem; }
+
+.empty {
+  color: var(--text-muted);
+  text-align: center;
+  padding: 40px 0;
+}
+
+/* ============================================================
+   Cards
+   ============================================================ */
+.mat-mdc-card,
+.surface-card {
+  --mdc-elevated-card-container-color: var(--surface);
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border);
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow) !important;
+}
+
+.mat-mdc-card-title { color: var(--text) !important; }
+.mat-mdc-card-subtitle { color: var(--text-muted) !important; }
+
+/* ============================================================
+   Buttons — green primary, neutral outline, red danger
+   ============================================================ */
+.mat-mdc-raised-button.mat-primary,
+.mat-mdc-flat-button.mat-primary,
+.mat-mdc-unelevated-button.mat-primary,
+button.accent-btn {
+  --mdc-filled-button-container-color: var(--accent);
+  --mdc-filled-button-label-text-color: var(--accent-contrast);
+  background: var(--accent) !important;
+  color: var(--accent-contrast) !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: none !important;
+
+  &:hover { background: var(--accent-hover) !important; }
+}
+
+.mat-mdc-outlined-button,
+.mat-mdc-stroked-button {
+  --mdc-outlined-button-label-text-color: var(--text);
+  --mdc-outlined-button-outline-color: var(--border-strong);
+  color: var(--text) !important;
+  border-color: var(--border-strong) !important;
+  border-radius: var(--radius-sm) !important;
+  background: var(--surface) !important;
+
+  &:hover { background: var(--surface-2) !important; }
+}
+
+.mat-mdc-button,
+.mat-mdc-icon-button {
+  color: var(--text) !important;
+  border-radius: var(--radius-sm) !important;
+}
+
+/* Danger / destructive actions */
+.mat-mdc-outlined-button.mat-warn,
+.mat-mdc-button.mat-warn,
+button.danger-btn {
+  color: var(--warn) !important;
+  border-color: color-mix(in srgb, var(--warn) 45%, transparent) !important;
+  &:hover { background: var(--warn-soft) !important; }
+}
+
+/* Subtle accent-outline buttons (e.g. Register) */
+button.accent-outline {
+  color: var(--accent) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent) !important;
+  background: var(--surface) !important;
+  border-radius: var(--radius-sm) !important;
+  &:hover { background: var(--accent-soft) !important; }
+}
+
+/* ============================================================
+   Status + generic pill chips
+   ============================================================ */
+.status-chip,
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.status-chip.status-upcoming  { background: var(--st-upcoming-bg);  color: var(--st-upcoming-fg); }
+.status-chip.status-ongoing   { background: var(--st-ongoing-bg);   color: var(--st-ongoing-fg); }
+.status-chip.status-finished  { background: var(--st-finished-bg);  color: var(--st-finished-fg); }
+.status-chip.status-cancelled { background: var(--st-cancelled-bg); color: var(--st-cancelled-fg); }
+
+/* Material chips (positions/roles) */
+.mat-mdc-chip {
+  --mdc-chip-elevated-container-color: var(--neutral-chip-bg);
+  --mdc-chip-label-text-color: var(--neutral-chip-fg);
+  background: var(--neutral-chip-bg) !important;
+  color: var(--neutral-chip-fg) !important;
+  border-radius: var(--radius-pill) !important;
+}
+.mat-mdc-chip.mat-mdc-chip-highlighted,
+.mat-mdc-chip.mat-primary {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+}
+
+/* ============================================================
+   Form fields / inputs
+   ============================================================ */
+.mat-mdc-form-field { color: var(--text); }
+
+input, textarea {
+  caret-color: var(--accent);
+}
+
+/* Opaque, themed overlay panels (select, autocomplete, datepicker, menus) */
+.mat-mdc-select-panel,
+.mat-mdc-autocomplete-panel,
+.mat-datepicker-content,
+.mat-calendar,
+.mat-mdc-menu-panel,
+.cdk-overlay-pane .mat-mdc-card,
+.mat-mdc-dialog-container {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+}
+.mat-datepicker-content .mat-calendar { background: var(--surface) !important; }
+
+/* Paginator / toolbar surfaces */
+.mat-mdc-paginator { background: transparent !important; color: var(--text-muted) !important; }
+
+/* Scrollbar polish */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+::-webkit-scrollbar-track { background: transparent; }

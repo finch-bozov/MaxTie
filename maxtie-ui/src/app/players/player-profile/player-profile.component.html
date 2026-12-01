@@ -1,0 +1,114 @@
+<div class="page" *ngIf="player$ | async as player">
+  <div class="page-header">
+    <button mat-icon-button (click)="nav.back('/app/players')"><mat-icon>arrow_back</mat-icon></button>
+    <h2>Player Profile</h2>
+  </div>
+
+  <mat-card>
+    <mat-card-content class="profile-content">
+      <div class="avatar-col">
+        <img *ngIf="player.photo" [src]="player.photo" class="avatar-img" alt="avatar" />
+        <mat-icon *ngIf="!player.photo" class="avatar-icon">account_circle</mat-icon>
+      </div>
+      <div class="info-col">
+        <div class="name">{{ player.name }}</div>
+        <div class="player-rating">
+          <ng-container *ngIf="player.averageRating != null; else noRating">
+            <mat-icon class="star">star</mat-icon>
+            <span class="rating-value">{{ player.averageRating }}</span>
+            <span class="rating-count">/ 10 &nbsp;·&nbsp; {{ player.ratingCount }} rating{{ player.ratingCount === 1 ? '' : 's' }}</span>
+          </ng-container>
+          <ng-template #noRating>
+            <span class="rating-count">No ratings yet</span>
+          </ng-template>
+        </div>
+        <mat-divider style="margin: 12px 0" />
+        <div class="meta-grid">
+          <div class="meta-item" *ngIf="player.age">
+            <mat-icon>cake</mat-icon>
+            <span>{{ player.age }} years old</span>
+          </div>
+          <div class="meta-item" *ngIf="player.region">
+            <mat-icon>location_on</mat-icon>
+            <span>{{ player.region }}</span>
+          </div>
+        </div>
+        <div class="section" *ngIf="player.preferredPositions?.length">
+          <div class="section-label">Preferred Positions</div>
+          <mat-chip-set>
+            <mat-chip *ngFor="let pos of player.preferredPositions">{{ pos }}</mat-chip>
+          </mat-chip-set>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Football boots (read-only) -->
+  <mat-card class="boots-card" *ngIf="player.footballBootsPhoto || bootsArchive.length">
+    <mat-card-content>
+      <div class="section-label big">Football Boots</div>
+      <div class="boots-current">
+        <div class="boots-photo">
+          <img *ngIf="player.footballBootsPhoto" [src]="player.footballBootsPhoto" alt="Current boots" />
+          <div *ngIf="!player.footballBootsPhoto" class="boots-empty">
+            <mat-icon>ice_skating</mat-icon>
+            <span>No boots photo yet</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="boots-archive" *ngIf="bootsArchive.length">
+        <div class="section-label">History</div>
+        <ul class="archive-list">
+          <li class="archive-item" *ngFor="let b of bootsArchive">
+            <img [src]="b.url" alt="Boots photo" class="archive-thumb" />
+            <span class="archive-date">{{ b.setAt | date:'MMM d, y · HH:mm' }}</span>
+          </li>
+        </ul>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="stats-card" *ngIf="player.stats as stats">
+    <mat-card-content>
+      <div class="section-label">Statistics</div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <mat-icon class="stat-icon matches">sports_soccer</mat-icon>
+          <span class="stat-value">{{ stats.matchesPlayed }}</span>
+          <span class="stat-label">Matches</span>
+        </div>
+        <div class="stat-box">
+          <mat-icon class="stat-icon goals">sports_soccer</mat-icon>
+          <span class="stat-value">{{ stats.goals }}</span>
+          <span class="stat-label">Goals</span>
+        </div>
+        <div class="stat-box">
+          <mat-icon class="stat-icon assists">handshake</mat-icon>
+          <span class="stat-value">{{ stats.assists }}</span>
+          <span class="stat-label">Assists</span>
+        </div>
+        <div class="stat-box">
+          <mat-icon class="stat-icon yellow">style</mat-icon>
+          <span class="stat-value">{{ stats.yellowCards }}</span>
+          <span class="stat-label">Yellow Cards</span>
+        </div>
+        <div class="stat-box">
+          <mat-icon class="stat-icon red">style</mat-icon>
+          <span class="stat-value">{{ stats.redCards }}</span>
+          <span class="stat-label">Red Cards</span>
+        </div>
+        <div class="stat-box">
+          <mat-icon class="stat-icon subin">login</mat-icon>
+          <span class="stat-value">{{ stats.subbedIn }}</span>
+          <span class="stat-label">Subbed In</span>
+        </div>
+        <div class="stat-box">
+          <mat-icon class="stat-icon subout">logout</mat-icon>
+          <span class="stat-value">{{ stats.subbedOut }}</span>
+          <span class="stat-label">Subbed Out</span>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

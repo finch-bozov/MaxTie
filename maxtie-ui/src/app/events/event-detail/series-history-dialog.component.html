@@ -1,0 +1,34 @@
+<h2 mat-dialog-title>Past occurrences</h2>
+
+<mat-dialog-content>
+  <mat-progress-bar *ngIf="loading" mode="indeterminate" class="loading-bar" />
+
+  <p *ngIf="error && !loading" class="empty">Couldn't load past occurrences. Please try again.</p>
+
+  <ul class="row-list" *ngIf="!loading && !error && pageData as pd">
+    <li class="row clickable" *ngFor="let e of pd.content" (click)="open(e)">
+      <div class="row-main">
+        <mat-icon class="cal-icon">event</mat-icon>
+        <div class="row-text">
+          <span class="date">{{ e.datetime | date:'EEE, MMM d, y · HH:mm' }}</span>
+          <span class="sub">
+            <span class="status" [class.finished]="e.status === 'Finished'" [class.cancelled]="e.status === 'Cancelled'">{{ e.status }}</span>
+            <span *ngIf="score(e) as s" class="score">· {{ s }}</span>
+          </span>
+        </div>
+      </div>
+      <mat-icon class="chevron">chevron_right</mat-icon>
+    </li>
+    <li *ngIf="pd.content.length === 0" class="empty">No past occurrences.</li>
+  </ul>
+
+  <mat-paginator *ngIf="!loading && !error && pageData && pageData.totalElements > 0"
+    [length]="pageData.totalElements"
+    [pageSize]="pageSize" [pageIndex]="pageIndex"
+    [pageSizeOptions]="[5, 10, 20]"
+    (page)="onPage($event)" />
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Close</button>
+</mat-dialog-actions>

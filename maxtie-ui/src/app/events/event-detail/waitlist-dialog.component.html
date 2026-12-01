@@ -1,0 +1,22 @@
+<h2 mat-dialog-title>Waitlist</h2>
+<mat-dialog-content>
+  <p *ngIf="data.waitlist.length === 0" class="empty">No players on the waitlist.</p>
+
+  <p *ngIf="data.canManage && !data.hasFreeSlot && data.waitlist.length > 0" class="hint">
+    The event is full. Free a slot by removing a player to enable promotion.
+  </p>
+
+  <ol class="waitlist">
+    <li *ngFor="let p of data.waitlist; let i = index">
+      <span class="pos">{{ i + 1 }}</span>
+      <app-player-card class="card" [player]="p" />
+      <button *ngIf="data.canManage" mat-stroked-button color="primary"
+        [disabled]="!data.hasFreeSlot" (click)="promote(p)">
+        <mat-icon>arrow_upward</mat-icon> Promote
+      </button>
+    </li>
+  </ol>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Close</button>
+</mat-dialog-actions>

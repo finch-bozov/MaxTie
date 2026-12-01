@@ -1,0 +1,41 @@
+<div class="page">
+  <div class="page-header">
+    <h2>Players</h2>
+  </div>
+
+  <mat-form-field appearance="outline" class="search">
+    <mat-label>Search players</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput [formControl]="searchCtrl" placeholder="Name" />
+  </mat-form-field>
+
+  <ng-container *ngIf="page$ | async as page; else loading">
+    <div class="player-grid">
+      <mat-card class="player-card" *ngFor="let p of page.items" [routerLink]="['/app/players', p.id]">
+        <mat-card-content>
+          <img *ngIf="p.photo" [src]="p.photo" class="avatar" alt="avatar" />
+          <mat-icon *ngIf="!p.photo" class="avatar-placeholder">account_circle</mat-icon>
+          <div class="info">
+            <div class="name">{{ p.name }}</div>
+            <div class="rating" *ngIf="p.averageRating != null; else noRating">
+              <mat-icon class="star">star</mat-icon>
+              <span>{{ p.averageRating }}/10</span>
+              <span class="count">({{ p.ratingCount }})</span>
+            </div>
+            <ng-template #noRating><div class="rating no-rating">No ratings yet</div></ng-template>
+          </div>
+        </mat-card-content>
+      </mat-card>
+      <p *ngIf="page.total === 0" class="empty">No players found.</p>
+    </div>
+
+    <mat-paginator
+      [length]="page.total"
+      [pageSize]="pageSize"
+      [pageIndex]="pageIndex"
+      [pageSizeOptions]="[12, 24, 48]"
+      (page)="onPage($event)"
+      showFirstLastButtons />
+  </ng-container>
+  <ng-template #loading><p class="empty">Loading…</p></ng-template>
+</div>

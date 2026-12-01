@@ -1,0 +1,39 @@
+<h2 mat-dialog-title>{{ title }}</h2>
+
+<mat-dialog-content class="log-form">
+  <!-- Team selector: home/away -->
+  <mat-button-toggle-group [(ngModel)]="teamId" class="team-toggle" aria-label="Team">
+    <mat-button-toggle *ngFor="let t of data.teams" [value]="t.id">{{ t.name }}</mat-button-toggle>
+  </mat-button-toggle-group>
+
+  <!-- Primary participant -->
+  <mat-form-field appearance="outline" class="full">
+    <mat-label>{{ primaryLabel }}</mat-label>
+    <mat-select [(ngModel)]="primaryKey">
+      <mat-option *ngFor="let o of options" [value]="optKey(o)">{{ o.label }}</mat-option>
+    </mat-select>
+    <mat-hint *ngIf="options.length === 0">No players on this team.</mat-hint>
+  </mat-form-field>
+
+  <!-- Secondary participant (assist / player off) -->
+  <mat-form-field appearance="outline" class="full" *ngIf="showSecondary">
+    <mat-label>{{ secondaryLabel }}</mat-label>
+    <mat-select [(ngModel)]="secondaryKey">
+      <mat-option *ngIf="kind === 'Goal'" [value]="''">— None —</mat-option>
+      <mat-option *ngFor="let o of secondaryOptions" [value]="optKey(o)">{{ o.label }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <!-- Optional minute -->
+  <mat-form-field appearance="outline" class="minute">
+    <mat-label>Minute (optional)</mat-label>
+    <input matInput type="number" min="1" [(ngModel)]="minute" placeholder="—" />
+  </mat-form-field>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Cancel</button>
+  <button mat-flat-button color="primary" [disabled]="!canSubmit" (click)="submit()">
+    <mat-icon>check</mat-icon> Log
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,45 @@
+<mat-sidenav-container class="shell-container">
+  <mat-sidenav mode="side" opened class="sidenav">
+    <div class="brand">
+      <span class="brand-logo"><mat-icon>sports_soccer</mat-icon></span>
+      <span class="brand-text">Max<span class="brand-accent">Tie</span></span>
+    </div>
+
+    <nav class="nav">
+      <a class="nav-item" routerLink="/app/events" routerLinkActive="active">
+        <mat-icon>calendar_today</mat-icon>
+        <span>Events</span>
+      </a>
+      <a class="nav-item" routerLink="/app/teams" routerLinkActive="active">
+        <mat-icon>groups</mat-icon>
+        <span>Teams</span>
+      </a>
+      <a class="nav-item" routerLink="/app/players" routerLinkActive="active">
+        <mat-icon>person_search</mat-icon>
+        <span>Players</span>
+      </a>
+      <a class="nav-item" routerLink="/app/profile" routerLinkActive="active">
+        <mat-icon>person</mat-icon>
+        <span>Profile</span>
+      </a>
+    </nav>
+
+    <div class="sidenav-footer">
+      <div class="footer-divider"></div>
+      <button class="nav-item logout" (click)="auth.logout()">
+        <mat-icon>logout</mat-icon>
+        <span>Logout</span>
+      </button>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="main-content">
+    <div class="top-bar">
+      <span class="spacer"></span>
+      <app-notification-bell />
+    </div>
+    <div class="content-body">
+      <router-outlet />
+    </div>
+  </mat-sidenav-content>
+</mat-sidenav-container>

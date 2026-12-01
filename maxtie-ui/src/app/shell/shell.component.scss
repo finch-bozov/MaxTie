@@ -1,0 +1,106 @@
+:host { display: block; }
+
+.shell-container { height: 100vh; background: var(--app-bg); }
+
+.sidenav {
+  width: 240px;
+  display: flex;
+  flex-direction: column;
+  background: var(--sidebar-bg) !important;
+  border-right: 1px solid var(--border);
+  padding: 8px 14px 18px;
+}
+
+/* ---- Brand ---- */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 10px 24px;
+}
+.brand-logo {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  mat-icon { font-size: 20px; width: 20px; height: 20px; }
+}
+.brand-text {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.brand-accent { color: var(--accent); }
+
+/* ---- Nav ---- */
+.nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--sidebar-fg);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  transition: background 0.15s, color 0.15s;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    color: var(--sidebar-fg-muted);
+  }
+
+  &:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  &.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+    mat-icon { color: var(--accent); }
+  }
+}
+
+/* ---- Footer ---- */
+.sidenav-footer { display: flex; flex-direction: column; }
+.footer-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 10px 2px 8px;
+}
+.nav-item.logout { color: var(--sidebar-fg); }
+
+/* ---- Main content ---- */
+.main-content { background: var(--app-bg) !important; overflow-y: auto; }
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: color-mix(in srgb, var(--app-bg) 85%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+
+  .spacer { flex: 1 1 auto; }
+}
+
+.content-body { min-height: calc(100vh - 56px); }

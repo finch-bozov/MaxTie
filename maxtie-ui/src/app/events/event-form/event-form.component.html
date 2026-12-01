@@ -1,0 +1,89 @@
+<div class="page">
+  <div class="page-header">
+    <button mat-icon-button routerLink="/app/events"><mat-icon>arrow_back</mat-icon></button>
+    <h2>{{ isEdit ? 'Edit Event' : 'New Event' }}</h2>
+  </div>
+  <mat-card>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="submit()" class="form">
+        <div class="row">
+          <mat-form-field appearance="outline">
+            <mat-label>Location</mat-label>
+            <input matInput formControlName="location" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Region</mat-label>
+            <input matInput formControlName="region" />
+          </mat-form-field>
+        </div>
+        <div class="row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Google Maps Link</mat-label>
+            <input matInput formControlName="mapsLink" placeholder="https://maps.google.com/..." />
+            <mat-icon matIconSuffix>location_on</mat-icon>
+          </mat-form-field>
+        </div>
+        <div class="row">
+          <mat-form-field appearance="outline">
+            <mat-label>Date</mat-label>
+            <input matInput [matDatepicker]="datePicker" [min]="minDate" formControlName="date" />
+            <mat-datepicker-toggle matIconSuffix [for]="datePicker" />
+            <mat-datepicker #datePicker />
+            <mat-error *ngIf="form.get('date')?.hasError('matDatepickerMin')">Date cannot be in the past</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Time (HH:mm)</mat-label>
+            <input matInput formControlName="time" placeholder="18:00" />
+          </mat-form-field>
+        </div>
+        <div class="row">
+          <mat-form-field appearance="outline">
+            <mat-label>Match Type</mat-label>
+            <mat-select formControlName="matchType">
+              <mat-option *ngFor="let m of matchTypes" [value]="m">{{ m }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Max Players</mat-label>
+            <input matInput type="number" formControlName="maxPlayers" />
+          </mat-form-field>
+        </div>
+        <div class="row">
+          <mat-form-field appearance="outline">
+            <mat-label>Pitch Price</mat-label>
+            <input matInput type="number" formControlName="pitchPrice" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Language</mat-label>
+            <input matInput formControlName="language" />
+          </mat-form-field>
+        </div>
+        <div class="row">
+          <mat-form-field appearance="outline">
+            <mat-label>Recurrence</mat-label>
+            <mat-select formControlName="recurrenceType">
+              <mat-option *ngFor="let r of recurrenceTypes" [value]="r">{{ r }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" *ngIf="form.value.recurrenceType !== 'None'">
+            <mat-label>Recur Until</mat-label>
+            <input matInput [matDatepicker]="untilPicker" [min]="minDate" formControlName="recurrenceUntil" />
+            <mat-datepicker-toggle matIconSuffix [for]="untilPicker" />
+            <mat-datepicker #untilPicker />
+          </mat-form-field>
+        </div>
+        <div class="toggles">
+          <mat-slide-toggle formControlName="isOpen">Open for registration</mat-slide-toggle>
+          <mat-slide-toggle formControlName="waitlistEnabled">Enable waitlist</mat-slide-toggle>
+        </div>
+        <p class="error" *ngIf="error">{{ error }}</p>
+        <div class="form-actions">
+          <button mat-button type="button" routerLink="/app/events">Cancel</button>
+          <button mat-flat-button type="submit" [disabled]="form.invalid">
+            {{ isEdit ? 'Save Changes' : 'Create Event' }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -1,0 +1,175 @@
+{
+  "info": {
+    "name": "MaxTie API",
+    "description": "All MaxTie backend endpoints. Set {{baseUrl}} (default http://localhost:8080). Run 'Auth > Login' or 'Register' first — it auto-saves the JWT into the {{token}} collection variable used by all authenticated requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080", "type": "string" },
+    { "key": "token", "value": "", "type": "string" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "if (pm.response.code === 200) { pm.collectionVariables.set('token', pm.response.json().token); }"
+            ] } }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api","auth","register"] },
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"test\",\n  \"password\": \"test\",\n  \"name\": \"Test User\",\n  \"email\": \"test@example.com\",\n  \"firstName\": \"Test\",\n  \"lastName\": \"User\",\n  \"age\": 25,\n  \"preferredPositions\": [\"GK\", \"CB\"],\n  \"region\": \"Sofia\"\n}" }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "if (pm.response.code === 200) { pm.collectionVariables.set('token', pm.response.json().token); }"
+            ] } }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"] },
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"test\",\n  \"password\": \"test\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Players",
+      "item": [
+        {
+          "name": "List players",
+          "request": {
+            "method": "GET", "header": [],
+            "url": { "raw": "{{baseUrl}}/api/players?page=0&size=20&sort=username,asc", "host": ["{{baseUrl}}"], "path": ["api","players"],
+              "query": [ { "key": "page", "value": "0" }, { "key": "size", "value": "20" }, { "key": "sort", "value": "username,asc" } ] }
+          }
+        },
+        {
+          "name": "Get player by id",
+          "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/players/1", "host": ["{{baseUrl}}"], "path": ["api","players","1"] } }
+        },
+        {
+          "name": "Get me",
+          "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/players/me", "host": ["{{baseUrl}}"], "path": ["api","players","me"] } }
+        },
+        {
+          "name": "Update me",
+          "request": {
+            "method": "PATCH", "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "{{baseUrl}}/api/players/me", "host": ["{{baseUrl}}"], "path": ["api","players","me"] },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Updated Name\",\n  \"email\": \"new@example.com\",\n  \"firstName\": \"Updated\",\n  \"lastName\": \"Name\",\n  \"age\": 26,\n  \"region\": \"Plovdiv\",\n  \"preferredPositions\": [\"ST\", \"CAM\"],\n  \"photo\": \"https://example.com/me.png\"\n}" }
+          }
+        },
+        {
+          "name": "Grant admin (ADMIN only)",
+          "request": { "method": "POST", "header": [], "url": { "raw": "{{baseUrl}}/api/players/2/admin", "host": ["{{baseUrl}}"], "path": ["api","players","2","admin"] } }
+        },
+        {
+          "name": "Revoke admin (ADMIN only)",
+          "request": { "method": "DELETE", "header": [], "url": { "raw": "{{baseUrl}}/api/players/2/admin", "host": ["{{baseUrl}}"], "path": ["api","players","2","admin"] } }
+        }
+      ]
+    },
+    {
+      "name": "Events",
+      "item": [
+        {
+          "name": "List events",
+          "request": {
+            "method": "GET", "header": [],
+            "url": { "raw": "{{baseUrl}}/api/events?status=WILL_BE_PLAYED&page=0&size=20&sort=datetime,desc", "host": ["{{baseUrl}}"], "path": ["api","events"],
+              "query": [ { "key": "status", "value": "WILL_BE_PLAYED", "description": "Optional enum NAME: WILL_BE_PLAYED, CANCELLED, FINISHED, ONGOING" }, { "key": "page", "value": "0" }, { "key": "size", "value": "20" }, { "key": "sort", "value": "datetime,desc" } ] }
+          }
+        },
+        {
+          "name": "Get event by id",
+          "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/events/1", "host": ["{{baseUrl}}"], "path": ["api","events","1"] } }
+        },
+        {
+          "name": "Create event",
+          "request": {
+            "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "{{baseUrl}}/api/events", "host": ["{{baseUrl}}"], "path": ["api","events"] },
+            "body": { "mode": "raw", "raw": "{\n  \"location\": \"City Stadium, Pitch 3\",\n  \"datetime\": \"2026-12-01T18:00:00+02:00\",\n  \"matchType\": \"6v6\",\n  \"maxPlayers\": 12,\n  \"region\": \"Sofia\",\n  \"pitchPrice\": 80.00,\n  \"language\": \"English\",\n  \"recurrenceType\": \"Weekly\",\n  \"recurrenceUntil\": \"2027-02-01T18:00:00+02:00\",\n  \"isOpen\": true,\n  \"waitlistEnabled\": true\n}" }
+          }
+        },
+        {
+          "name": "Update event",
+          "request": {
+            "method": "PUT", "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "{{baseUrl}}/api/events/1", "host": ["{{baseUrl}}"], "path": ["api","events","1"] },
+            "body": { "mode": "raw", "raw": "{\n  \"location\": \"City Stadium, Pitch 1\",\n  \"datetime\": \"2026-12-02T19:00:00+02:00\",\n  \"matchType\": \"11v11\",\n  \"maxPlayers\": 22,\n  \"region\": \"Sofia\",\n  \"pitchPrice\": 120.00,\n  \"language\": \"Bulgarian\",\n  \"recurrenceType\": \"None\",\n  \"recurrenceUntil\": null,\n  \"isOpen\": false,\n  \"waitlistEnabled\": false\n}" }
+          }
+        },
+        {
+          "name": "Cancel event",
+          "request": {
+            "method": "POST", "header": [],
+            "url": { "raw": "{{baseUrl}}/api/events/1/cancel?wholeSeries=false", "host": ["{{baseUrl}}"], "path": ["api","events","1","cancel"],
+              "query": [ { "key": "wholeSeries", "value": "false", "description": "default false; true cancels whole series" } ] }
+          }
+        },
+        {
+          "name": "Register for event",
+          "request": { "method": "POST", "header": [], "url": { "raw": "{{baseUrl}}/api/events/1/register", "host": ["{{baseUrl}}"], "path": ["api","events","1","register"] } }
+        },
+        {
+          "name": "Remove player from event",
+          "request": { "method": "DELETE", "header": [], "url": { "raw": "{{baseUrl}}/api/events/1/players/2", "host": ["{{baseUrl}}"], "path": ["api","events","1","players","2"] } }
+        }
+      ]
+    },
+    {
+      "name": "Teams",
+      "item": [
+        {
+          "name": "List teams",
+          "request": {
+            "method": "GET", "header": [],
+            "url": { "raw": "{{baseUrl}}/api/teams?page=0&size=20&sort=name,asc", "host": ["{{baseUrl}}"], "path": ["api","teams"],
+              "query": [ { "key": "page", "value": "0" }, { "key": "size", "value": "20" }, { "key": "sort", "value": "name,asc" } ] }
+          }
+        },
+        {
+          "name": "Get team by id",
+          "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/teams/1", "host": ["{{baseUrl}}"], "path": ["api","teams","1"] } }
+        },
+        {
+          "name": "Create team",
+          "request": {
+            "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "{{baseUrl}}/api/teams", "host": ["{{baseUrl}}"], "path": ["api","teams"] },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"FC Example\",\n  \"logo\": \"https://example.com/logo.png\"\n}" }
+          }
+        },
+        {
+          "name": "Update team",
+          "request": {
+            "method": "PATCH", "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "{{baseUrl}}/api/teams/1", "host": ["{{baseUrl}}"], "path": ["api","teams","1"] },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"FC Example Renamed\",\n  \"logo\": \"https://example.com/logo2.png\"\n}" }
+          }
+        },
+        {
+          "name": "Delete team (ADMIN only)",
+          "request": { "method": "DELETE", "header": [], "url": { "raw": "{{baseUrl}}/api/teams/1", "host": ["{{baseUrl}}"], "path": ["api","teams","1"] } }
+        }
+      ]
+    }
+  ]
+}

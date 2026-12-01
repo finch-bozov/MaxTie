@@ -1,0 +1,104 @@
+.page-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+h2 { margin: 0; flex: 1; font-weight: 700; }
+.actions { display: flex; gap: 8px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; position: relative; }
+/* Thin vertical separator centered in the gap between the two columns. */
+.two-col::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--border);
+}
+.two-col.teams { margin-top: 0; }
+.teams-section { position: relative; margin-top: 24px; }
+.edit-teams-btn { position: absolute; top: 8px; right: 0; z-index: 1; }
+.section-divider { margin: 24px 0 16px; border-top-width: 1px; }
+.detail-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; color: var(--text-muted); }
+.detail-row mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--text-faint); }
+.maps-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  text-decoration: none;
+}
+.maps-link:hover { text-decoration: underline; }
+.maps-link .ext-icon { font-size: 14px; width: 14px; height: 14px; color: var(--accent); }
+.flags { display: flex; gap: 8px; margin-bottom: 8px; }
+.flags .clickable { cursor: pointer; }
+.flags .chip-icon { font-size: 16px; width: 16px; height: 16px; margin-right: 4px; vertical-align: middle; }
+.empty { color: var(--text-muted); font-size: 0.85rem; padding: 8px 0; }
+
+.tab-toggle { margin: 16px 0; }
+.tab-toggle mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+@media (max-width: 720px) {
+  .two-col { grid-template-columns: 1fr; }
+  .two-col::before { display: none; }
+}
+
+.player-link { color: var(--accent); cursor: pointer; text-decoration: none; }
+.player-link:hover { text-decoration: underline; }
+
+.player-cards { display: flex; flex-direction: column; gap: 8px; }
+
+/* Registered players: show ~5 cards, scroll the rest.
+   Each player card ≈ 68px tall; gap 8px → 5 cards + 4 gaps + a peek of the 6th. */
+.registered-list {
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.guest-card mat-card-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px !important;
+}
+.guest-card .guest-icon { font-size: 44px; width: 44px; height: 44px; color: var(--text-faint); }
+.guest-card .info .name { font-weight: 600; color: var(--text); }
+.guest-card .info .username { color: var(--text-muted); font-size: 0.85rem; }
+
+/* ---- Match: score + event timeline ---- */
+.match-card { margin-top: 16px; }
+
+.score-row { display: flex; align-items: center; gap: 10px; }
+.score { font-size: 2rem; font-weight: 800; letter-spacing: 2px; color: var(--text); }
+.score.muted { font-size: 1rem; font-weight: 400; color: var(--text-muted); letter-spacing: normal; }
+.score-hint { font-size: 0.8rem; color: var(--text-muted); }
+
+.log-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+.log-actions mat-icon.yellow { color: #f5b301; }
+.log-actions mat-icon.red { color: var(--warn); }
+
+.timeline { list-style: none; margin: 8px 0 0; padding: 0; }
+.timeline-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.timeline-row .minute {
+  width: 34px;
+  text-align: right;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+.timeline-row .kind-icon { color: var(--text-muted); flex-shrink: 0; }
+.timeline-row .kind-icon.yellow { color: #f5b301; }
+.timeline-row .kind-icon.red { color: var(--warn); }
+.timeline-row .desc { flex: 1; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; color: var(--text); }
+.timeline-row .desc .team-tag { color: var(--text-faint); font-size: 0.85rem; }
+.timeline-row .inline { font-size: 16px; width: 16px; height: 16px; vertical-align: middle; }
+.timeline-row .del { flex-shrink: 0; }

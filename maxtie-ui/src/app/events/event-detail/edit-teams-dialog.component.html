@@ -1,0 +1,49 @@
+<h2 mat-dialog-title>Edit teams</h2>
+<mat-dialog-content>
+  <p class="hint">Assign each registered player to a team, and add guest players (not using the app) by name.</p>
+
+  <!-- Registered players -> team assignment -->
+  <div class="section-label">Registered players</div>
+  <div class="assign-row" *ngFor="let p of players">
+    <div class="player">
+      <mat-icon>person</mat-icon>
+      <span>{{ p.name }}</span>
+    </div>
+    <mat-form-field appearance="outline" class="team-select">
+      <mat-label>Team</mat-label>
+      <mat-select [(ngModel)]="assignment[p.id]">
+        <mat-option [value]="0">Unassigned</mat-option>
+        <mat-option *ngFor="let t of teams" [value]="t.eventTeamId">{{ t.name }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+  <p *ngIf="players.length === 0" class="empty">No registered players.</p>
+
+  <!-- Guest players per team -->
+  <div class="section-label">Guest players</div>
+  <div class="guest-team" *ngFor="let t of teams">
+    <div class="guest-team-name">{{ t.name }}</div>
+    <mat-chip-set>
+      <mat-chip *ngFor="let g of t.guestPlayers" (removed)="removeGuest(t, g)">
+        {{ g }}
+        <button matChipRemove aria-label="Remove guest"><mat-icon>cancel</mat-icon></button>
+      </mat-chip>
+    </mat-chip-set>
+    <mat-form-field appearance="outline" class="guest-input">
+      <mat-label>Add guest name</mat-label>
+      <input matInput [(ngModel)]="t.newGuest"
+        (keyup.enter)="addGuest(t)" placeholder="e.g. John (guest)" />
+      <button matSuffix mat-icon-button (click)="addGuest(t)" aria-label="Add">
+        <mat-icon>add</mat-icon>
+      </button>
+    </mat-form-field>
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <span class="count" [class.over]="isOverCapacity()">
+    {{ totalAssigned() }} / {{ data.event.maxPlayers }} players
+  </span>
+  <span class="spacer"></span>
+  <button mat-button (click)="ref.close()">Cancel</button>
+  <button mat-flat-button color="primary" (click)="save()" [disabled]="isOverCapacity()">Save</button>
+</mat-dialog-actions>

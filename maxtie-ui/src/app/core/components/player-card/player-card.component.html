@@ -1,0 +1,20 @@
+<mat-card class="player-card" [routerLink]="['/app/players', player.id]">
+  <mat-card-content>
+    <img *ngIf="player.photo" [src]="player.photo" class="avatar" alt="avatar" />
+    <mat-icon *ngIf="!player.photo" class="avatar-placeholder">account_circle</mat-icon>
+    <div class="info">
+      <div class="name">{{ player.name }}</div>
+      <div class="rating" *ngIf="player.averageRating != null; else noRating">
+        <mat-icon class="star">star</mat-icon>
+        <span>{{ player.averageRating }}/10</span>
+        <span class="count">({{ player.ratingCount }})</span>
+      </div>
+      <ng-template #noRating><div class="rating no-rating">No ratings yet</div></ng-template>
+    </div>
+    <button *ngIf="removable" mat-icon-button color="warn" class="remove-btn"
+      (click)="$event.stopPropagation(); $event.preventDefault(); remove.emit(player)"
+      aria-label="Remove player">
+      <mat-icon>remove_circle_outline</mat-icon>
+    </button>
+  </mat-card-content>
+</mat-card>

@@ -1,0 +1,38 @@
+<div class="page" *ngIf="team$ | async as team">
+  <div class="page-header">
+    <button mat-icon-button (click)="nav.back('/app/teams')"><mat-icon>arrow_back</mat-icon></button>
+    <img *ngIf="team.logo" [src]="team.logo" class="team-logo" alt="logo" />
+    <mat-icon *ngIf="!team.logo" class="team-logo-placeholder">shield</mat-icon>
+    <h2>{{ team.name }}</h2>
+    <div class="actions">
+      <button mat-stroked-button [routerLink]="['/app/teams', team.id, 'edit']">
+        <mat-icon>edit</mat-icon> Edit
+      </button>
+      <button mat-stroked-button color="warn" (click)="delete(team.id)">
+        <mat-icon>delete</mat-icon> Delete
+      </button>
+    </div>
+  </div>
+
+  <mat-card>
+    <mat-card-header><mat-card-title>Players</mat-card-title></mat-card-header>
+    <mat-card-content>
+      <!-- Player search -->
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Add player</mat-label>
+        <input matInput [formControl]="searchCtrl" [matAutocomplete]="auto" placeholder="Search by name..." />
+        <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayPlayer" (optionSelected)="onPlayerSelected($event.option.value)">
+          <mat-option *ngFor="let p of searchResults" [value]="p">
+            {{ p.name }}
+          </mat-option>
+        </mat-autocomplete>
+      </mat-form-field>
+
+      <div class="player-cards">
+        <app-player-card *ngFor="let p of sortedPlayers(team.players)"
+          [player]="p" [removable]="true" (remove)="removePlayer($event)" />
+        <p *ngIf="team.players.length === 0" class="empty">No players in this team yet.</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

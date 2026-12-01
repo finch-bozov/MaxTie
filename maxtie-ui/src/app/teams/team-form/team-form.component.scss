@@ -1,0 +1,10 @@
+.page { max-width: 480px; }
+.page-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+h2 { margin: 0; font-weight: 700; }
+.form { display: flex; flex-direction: column; gap: 8px; padding: 8px 0; }
+.logo-preview img { width: 80px; height: 80px; object-fit: contain; border-radius: 8px; border: 1px solid var(--border); }
+.form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.error { color: var(--warn); font-size: 0.85rem; }
+
+.photo-field { margin-bottom: 8px; }
+.photo-label { display: block; font-weight: 500; color: var(--text); margin-bottom: 6px; }

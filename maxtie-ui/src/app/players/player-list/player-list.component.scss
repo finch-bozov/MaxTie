@@ -1,0 +1,43 @@
+.search {
+  width: 100%;
+  max-width: 420px;
+  margin-bottom: 16px;
+}
+
+.player-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.player-card { cursor: pointer; transition: box-shadow 0.2s, border-color 0.18s; }
+.player-card:hover {
+  box-shadow: var(--shadow-lg) !important;
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+
+.player-card mat-card-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px !important;
+}
+
+.avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+.avatar-placeholder { font-size: 48px; width: 48px; height: 48px; color: var(--text-faint); }
+
+.name { font-weight: 600; color: var(--text); }
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 4px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.rating .star { color: #f5b301; font-size: 16px; width: 16px; height: 16px; }
+.rating .count { color: var(--text-muted); }
+.no-rating { color: var(--text-faint); }
+
+.empty { color: var(--text-muted); padding: 16px 0; }

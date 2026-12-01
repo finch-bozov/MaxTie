@@ -1,0 +1,81 @@
+<h2 mat-dialog-title>Feedback summary — {{ data.eventLocation }}</h2>
+
+<mat-dialog-content class="summary">
+  <p class="response-count">
+    <mat-icon>how_to_reg</mat-icon>
+    {{ agg.responseCount }} of {{ agg.registeredPlayers }} player(s) submitted feedback
+  </p>
+
+  <p *ngIf="agg.responseCount === 0" class="empty">No feedback has been submitted yet.</p>
+
+  <ng-container *ngIf="agg.responseCount > 0">
+    <!-- Headline stats -->
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-value">{{ agg.averageMatchRating | number:'1.1-1' }}<span class="stat-max">/5</span></div>
+        <div class="stat-label">Avg match rating</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">{{ agg.wouldPlayAgainPct | number:'1.0-1' }}%</div>
+        <div class="stat-label">Would play again</div>
+      </div>
+    </div>
+
+    <mat-divider />
+
+    <!-- Match vibe distribution -->
+    <h3>Match vibe</h3>
+    <div class="dist">
+      <div class="dist-row" *ngFor="let entry of agg.matchVibeCounts | keyvalue:keepOrder">
+        <span class="dist-label">{{ entry.key }}</span>
+        <div class="bar-track"><div class="bar-fill" [style.width.%]="barWidth($any(entry.value))"></div></div>
+        <span class="dist-count">{{ entry.value }}</span>
+      </div>
+    </div>
+
+    <!-- Team balance distribution -->
+    <h3>Team balance</h3>
+    <div class="dist">
+      <div class="dist-row" *ngFor="let entry of agg.teamBalanceCounts | keyvalue:keepOrder">
+        <span class="dist-label">{{ entry.key }}</span>
+        <div class="bar-track"><div class="bar-fill" [style.width.%]="barWidth($any(entry.value))"></div></div>
+        <span class="dist-count">{{ entry.value }}</span>
+      </div>
+    </div>
+
+    <mat-divider />
+
+    <!-- MVP leaderboard -->
+    <h3>MVP votes</h3>
+    <ol class="mvp-list" *ngIf="agg.mvpLeaderboard.length > 0; else noMvp">
+      <li *ngFor="let m of agg.mvpLeaderboard">
+        <span class="mvp-name">{{ m.playerName }}</span>
+        <span class="mvp-votes">{{ m.votes }} vote(s)</span>
+      </li>
+    </ol>
+    <ng-template #noMvp><p class="empty">No MVP votes.</p></ng-template>
+
+    <mat-divider />
+
+    <!-- Per-player received ratings -->
+    <h3>Player ratings</h3>
+    <table class="ratings-table" *ngIf="agg.playerRatings.length > 0; else noRatings">
+      <thead>
+        <tr><th>Player</th><th>Avg</th><th>Ratings</th><th>No-shows</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of agg.playerRatings">
+          <td>{{ p.playerName }}</td>
+          <td>{{ p.averageRating != null ? (p.averageRating | number:'1.1-1') + '/10' : '—' }}</td>
+          <td>{{ p.ratingCount }}</td>
+          <td>{{ p.noShowCount }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <ng-template #noRatings><p class="empty">No player ratings submitted.</p></ng-template>
+  </ng-container>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Close</button>
+</mat-dialog-actions>

@@ -1,0 +1,65 @@
+<h2 mat-dialog-title>{{ data.existing ? 'Edit feedback' : 'Match feedback' }}</h2>
+<mat-dialog-content>
+  <!-- Match vibe -->
+  <div class="field">
+    <label>Match vibe</label>
+    <mat-button-toggle-group [(ngModel)]="matchVibe">
+      <mat-button-toggle *ngFor="let v of vibes" [value]="v">{{ v }}</mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+
+  <!-- Team balance -->
+  <div class="field">
+    <label>Team balance</label>
+    <mat-button-toggle-group [(ngModel)]="teamBalance">
+      <mat-button-toggle *ngFor="let b of balances" [value]="b">{{ b }}</mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+
+  <!-- Overall match rating 1-5 -->
+  <div class="field">
+    <label>Overall rating</label>
+    <div class="stars">
+      <button type="button" mat-icon-button *ngFor="let s of stars" (click)="setRating(s)">
+        <mat-icon>{{ s <= matchRating ? 'star' : 'star_border' }}</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Would play again -->
+  <div class="field">
+    <mat-checkbox [(ngModel)]="wouldPlayAgain">I would play again</mat-checkbox>
+  </div>
+
+  <!-- MVP -->
+  <div class="field">
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>MVP</mat-label>
+      <mat-select [(ngModel)]="mvpPlayerId">
+        <mat-option [value]="null">None</mat-option>
+        <mat-option *ngFor="let p of others" [value]="p.id">{{ p.name }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <!-- Teammate ratings -->
+  <div class="section-label">Rate teammates (1-10)</div>
+  <div class="rating-row" *ngFor="let r of rows">
+    <span class="player-name">{{ r.player.name }}</span>
+    <mat-form-field appearance="outline" class="rating-select">
+      <mat-label>Rating</mat-label>
+      <mat-select [(ngModel)]="r.rating" [disabled]="r.noShow">
+        <mat-option [value]="null">—</mat-option>
+        <mat-option *ngFor="let n of ratingScale" [value]="n">{{ n }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-checkbox [(ngModel)]="r.noShow">No-show</mat-checkbox>
+  </div>
+  <p *ngIf="rows.length === 0" class="empty">No teammates to rate.</p>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="ref.close()">Cancel</button>
+  <button mat-flat-button color="primary" (click)="save()" [disabled]="!valid">
+    {{ data.existing ? 'Update' : 'Submit' }}
+  </button>
+</mat-dialog-actions>
