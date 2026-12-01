@@ -19,7 +19,8 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
       // token) and the user must re-login. A 403 means the user IS authenticated
       // but is not permitted to perform that specific action (e.g. a non-admin
       // hitting an admin-only endpoint) — surface it as an error, do NOT log out.
-      if (err.status === 401) {
+      // Ignore 401s from login/register themselves (bad credentials).
+      if (err.status === 401 && !req.url.includes('/api/auth/')) {
         auth.logout();
         router.navigate(['/login']);
       }
