@@ -29,19 +29,22 @@ public class TeamService {
         return toResponse(findOrThrow(id));
     }
 
-    public TeamResponse create(String name, String logo, Player creator) {
+    public TeamResponse create(String name, String logo, boolean openForApplications, Player creator) {
         Team team = new Team();
         team.setName(name);
         team.setLogo(logo);
+        team.setOpenForApplications(openForApplications);
         team.setCreatedBy(creator);
         return toResponse(teamRepository.save(team));
     }
 
     @Transactional
-    public TeamResponse update(Long id, String name, String logo) {
+    public TeamResponse update(Long id, String name, String logo, Boolean openForApplications, Player requester) {
         Team team = findOrThrow(id);
+        checkManagePermission(team, requester);
         if (name != null) team.setName(name);
         if (logo != null) team.setLogo(logo);
+        if (openForApplications != null) team.setOpenForApplications(openForApplications);
         return toResponse(teamRepository.save(team));
     }
 
@@ -65,6 +68,21 @@ public class TeamService {
         return toResponse(teamRepository.save(team));
     }
 
+    /** Add a player without a permission check (used when the player accepts an invitation). */
+    @Transactional
+    public void addMember(Team team, Player player) {
+        team.getPlayers().add(player);
+        teamRepository.save(team);
+    }
+
+    /** Remove a player from a team without a permission check (the player's own decision). */
+    @Transactional
+    public void removeMember(Long teamId, Long playerId) {
+        Team team = findOrThrow(teamId);
+        team.getPlayers().removeIf(p -> p.getId().equals(playerId));
+        teamRepository.save(team);
+    }
+
     @Transactional
     public TeamResponse removePlayer(Long teamId, Long playerId, Player requester) {
         Team team = findOrThrow(teamId);
@@ -77,12 +95,12 @@ public class TeamService {
      * Owner or admin may manage the roster. Teams created before ownership
      * existed (createdBy == null) are editable by any authenticated user.
      */
-    private void checkManagePermission(Team team, Player requester) {
+    public void checkManagePermission(Team team, Player requester) {
         if (team.getCreatedBy() == null) return;
         boolean isOwner = team.getCreatedBy().getId().equals(requester.getId());
         boolean isAdmin = requester.getRoles().contains(PlayerRole.ADMIN);
         if (!isOwner && !isAdmin)
-            throw new AccessDeniedException("Only the team owner or an admin can manage this team's players");
+            throw new AccessDeniedException("Only the team owner or an admin can manage this team");
     }
 
     public Team findOrThrow(Long id) {
@@ -90,12 +108,13 @@ public class TeamService {
             .orElseThrow(() -> new EntityNotFoundException("Team not found: " + id));
     }
 
-    private TeamResponse toResponse(Team t) {
+    public TeamResponse toResponse(Team t) {
         return new TeamResponse(
             t.getId(),
             t.getName(),
             t.getLogo(),
             t.getCreatedBy() != null ? t.getCreatedBy().getId() : null,
+            t.isOpenForApplications(),
             t.getPlayers().stream().map(playerService::toResponse).toList()
         );
     }

@@ -25,6 +25,19 @@ public class FeedbackService {
     private final EventFeedbackRepository feedbackRepository;
     private final EventService eventService;
 
+    /**
+     * Finished events the player was registered for but has not yet left feedback on,
+     * most recent first.
+     */
+    @Transactional
+    public List<com.maxtie.dto.response.EventResponse> pendingForPlayer(Player player) {
+        Set<Long> done = new HashSet<>(feedbackRepository.findEventIdsByPlayerId(player.getId()));
+        return eventService.listForPlayer(player).stream()
+            .filter(e -> e.status() == EventStatus.FINISHED && !done.contains(e.id()))
+            .sorted(java.util.Comparator.comparing(com.maxtie.dto.response.EventResponse::datetime).reversed())
+            .toList();
+    }
+
     /** Submit or update (upsert) the requester's feedback for a finished event. */
     @Transactional
     public FeedbackResponse submit(Long eventId, FeedbackRequest req, Player requester) {

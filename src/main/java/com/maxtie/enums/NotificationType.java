@@ -10,7 +10,10 @@ import jakarta.persistence.Converter;
  * invitations later (e.g. waitlist promotions, cancellations).
  */
 public enum NotificationType {
-    EVENT_INVITATION("Event Invitation");
+    EVENT_INVITATION("Event Invitation"),
+    TEAM_INVITATION("Team Invitation"),
+    TEAM_JOIN_REQUEST("Team Join Request"),
+    TEAM_JOIN_RESULT("Team Join Result");
 
     private final String value;
     NotificationType(String value) { this.value = value; }
