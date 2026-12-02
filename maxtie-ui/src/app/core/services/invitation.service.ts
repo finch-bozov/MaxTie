@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { EnrollResult } from '../models/models';
+import { EnrollResult, TeamAcceptResponse } from '../models/models';
 
 @Injectable({ providedIn: 'root' })
 export class InvitationService {
@@ -26,5 +26,24 @@ export class InvitationService {
 
   decline(invitationId: number) {
     return this.http.post<void>(`/api/invitations/${invitationId}/decline`, null);
+  }
+
+  /** Invite players to a team (team owner/admin). Returns how many invites were created. */
+  inviteToTeam(teamId: number, playerIds: number[]) {
+    return this.http.post<{ invited: number }>(`/api/teams/${teamId}/invitations`, { playerIds });
+  }
+
+  /**
+   * Accept a team invitation. Omit leaveOtherTeams on the first call; if the player is on
+   * other teams the server answers NEEDS_DECISION and the player picks, then call again.
+   */
+  acceptTeamInvitation(id: number, leaveOtherTeams?: boolean) {
+    return this.http.post<TeamAcceptResponse>(
+      `/api/team-invitations/${id}/accept`,
+      leaveOtherTeams === undefined ? null : { leaveOtherTeams });
+  }
+
+  declineTeamInvitation(id: number) {
+    return this.http.post<void>(`/api/team-invitations/${id}/decline`, null);
   }
 }

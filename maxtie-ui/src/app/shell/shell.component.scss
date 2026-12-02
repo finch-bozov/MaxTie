@@ -13,28 +13,15 @@
 
 /* ---- Brand ---- */
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 18px 10px 24px;
+  display: block;
+  padding: 14px 10px 20px;
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+  }
 }
-.brand-logo {
-  display: inline-grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: var(--accent);
-  color: var(--accent-contrast);
-  mat-icon { font-size: 20px; width: 20px; height: 20px; }
-}
-.brand-text {
-  font-size: 1.3rem;
-  font-weight: 700;
-  color: var(--text);
-  letter-spacing: -0.01em;
-}
-.brand-accent { color: var(--accent); }
 
 /* ---- Nav ---- */
 .nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }

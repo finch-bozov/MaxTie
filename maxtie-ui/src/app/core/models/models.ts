@@ -137,6 +137,8 @@ export interface Team {
   name: string;
   logo?: string;
   createdById?: number;
+  /** When true, players can ask to join and the owner/admin accepts or declines. */
+  openForApplications?: boolean;
   players: Player[];
 }
 
@@ -194,7 +196,7 @@ export interface EventFilters {
 }
 
 export type InvitationStatus = 'Pending' | 'Accepted' | 'Declined';
-export type NotificationType = 'Event Invitation';
+export type NotificationType = 'Event Invitation' | 'Team Invitation' | 'Team Join Request' | 'Team Join Result';
 
 /** Enrollment outcome returned when accepting an invitation. */
 export type EnrollResult = 'REGISTERED' | 'WAITLISTED' | 'ALREADY_IN';
@@ -204,7 +206,32 @@ export interface Invitation {
   eventId: number;
   eventLocation: string;
   eventDatetime: string;
+  invitedById?: number | null;
   invitedByName?: string | null;
+  status: InvitationStatus;
+}
+
+export interface TeamInvitation {
+  id: number;
+  teamId: number;
+  teamName: string;
+  invitedById?: number | null;
+  invitedByName?: string | null;
+  status: InvitationStatus;
+}
+
+/** Outcome of accepting a team invitation. NEEDS_DECISION = invitee is on other teams and must choose. */
+export interface TeamAcceptResponse {
+  result: 'JOINED' | 'ALREADY_IN' | 'NEEDS_DECISION';
+  otherTeams: Team[];
+}
+
+export interface TeamJoinRequest {
+  id: number;
+  teamId: number;
+  teamName: string;
+  playerId: number;
+  playerName: string;
   status: InvitationStatus;
 }
 
@@ -215,4 +242,6 @@ export interface Notification {
   read: boolean;
   createdAt: string;
   invitation?: Invitation | null;
+  teamInvitation?: TeamInvitation | null;
+  joinRequest?: TeamJoinRequest | null;
 }

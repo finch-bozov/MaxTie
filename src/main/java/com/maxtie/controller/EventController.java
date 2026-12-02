@@ -75,6 +75,16 @@ public class EventController {
         );
     }
 
+    /** Finished events the user attended but has not submitted feedback for. */
+    @GetMapping("/pending-feedback")
+    public ResponseEntity<java.util.List<EventResponse>> pendingFeedback(
+        @AuthenticationPrincipal UserDetails userDetails
+    ) {
+        return ResponseEntity.ok(
+            feedbackService.pendingForPlayer(playerService.findByUsername(userDetails.getUsername()))
+        );
+    }
+
     @PostMapping
     public ResponseEntity<EventResponse> create(
         @Valid @RequestBody EventRequest req,
