@@ -1,0 +1,40 @@
+<h2 mat-dialog-title>Invite players</h2>
+
+<mat-dialog-content class="invite-content">
+  <mat-progress-bar *ngIf="loading()" mode="indeterminate" class="loading-bar" />
+
+  <mat-form-field appearance="outline" class="search-field">
+    <mat-label>Search players</mat-label>
+    <input matInput [formControl]="searchControl" placeholder="Name" />
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
+
+  <ul class="row-list" *ngIf="playersPage() as page">
+    <li class="row" *ngFor="let p of page.content">
+      <div class="row-main">
+        <img *ngIf="p.photo" [src]="p.photo" class="avatar" alt="" />
+        <mat-icon *ngIf="!p.photo" class="avatar-placeholder">account_circle</mat-icon>
+        <div class="row-text">
+          <span class="name">{{ p.name }}</span>
+        </div>
+      </div>
+      <span *ngIf="p.id === myId()" class="you-tag">You</span>
+      <button *ngIf="p.id !== myId()" mat-stroked-button color="primary"
+        [disabled]="memberIds().has(p.id) || invitedIds().has(p.id)" (click)="invite(p)">
+        <mat-icon>{{ memberIds().has(p.id) || invitedIds().has(p.id) ? 'check' : 'person_add' }}</mat-icon>
+        {{ memberIds().has(p.id) ? 'In team' : invitedIds().has(p.id) ? 'Invited' : 'Invite' }}
+      </button>
+    </li>
+    <li *ngIf="page.content.length === 0" class="empty">No players found.</li>
+  </ul>
+
+  <mat-paginator *ngIf="playersPage() as page"
+    [length]="page.totalElements"
+    [pageSize]="playerPageSize" [pageIndex]="playerPageIndex"
+    [pageSizeOptions]="[5, 10, 20]"
+    (page)="onPage($event)" />
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Done</button>
+</mat-dialog-actions>

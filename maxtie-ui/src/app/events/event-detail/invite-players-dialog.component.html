@@ -1,40 +1,42 @@
 <h2 mat-dialog-title>Invite players</h2>
 
 <mat-dialog-content class="invite-content">
-  <mat-button-toggle-group [value]="view" (change)="setView($event.value)" class="view-toggle" aria-label="Invite view">
+  <mat-button-toggle-group [value]="view()" (change)="setView($event.value)" class="view-toggle" aria-label="Invite view">
     <mat-button-toggle value="players">All players</mat-button-toggle>
     <mat-button-toggle value="teams">Whole teams</mat-button-toggle>
     <mat-button-toggle value="teamPlayers">Team players</mat-button-toggle>
   </mat-button-toggle-group>
 
-  <mat-progress-bar *ngIf="loading" mode="indeterminate" class="loading-bar" />
+  <mat-progress-bar *ngIf="loading()" mode="indeterminate" class="loading-bar" />
 
   <!-- View 1: all players, searchable + paginated -->
-  <section *ngIf="view === 'players'">
+  <section *ngIf="view() === 'players'">
     <mat-form-field appearance="outline" class="search-field">
       <mat-label>Search players</mat-label>
       <input matInput [formControl]="searchControl" placeholder="Name" />
       <mat-icon matSuffix>search</mat-icon>
     </mat-form-field>
 
-    <ul class="row-list" *ngIf="playersPage">
+    <ul class="row-list" *ngIf="playersPage() as playersPage">
       <li class="row" *ngFor="let p of playersPage.content">
         <div class="row-main">
-          <mat-icon class="avatar-placeholder">account_circle</mat-icon>
+          <img *ngIf="p.photo" [src]="p.photo" class="avatar" alt="" />
+          <mat-icon *ngIf="!p.photo" class="avatar-placeholder">account_circle</mat-icon>
           <div class="row-text">
             <span class="name">{{ p.name }}</span>
           </div>
         </div>
-        <button mat-stroked-button color="primary"
-          [disabled]="invitedPlayerIds.has(p.id)" (click)="invitePlayer(p)">
-          <mat-icon>{{ invitedPlayerIds.has(p.id) ? 'check' : 'person_add' }}</mat-icon>
-          {{ invitedPlayerIds.has(p.id) ? 'Invited' : 'Invite' }}
+        <span *ngIf="isMe(p)" class="you-tag">You</span>
+        <button *ngIf="!isMe(p)" mat-stroked-button color="primary"
+          [disabled]="invitedPlayerIds().has(p.id)" (click)="invitePlayer(p)">
+          <mat-icon>{{ invitedPlayerIds().has(p.id) ? 'check' : 'person_add' }}</mat-icon>
+          {{ invitedPlayerIds().has(p.id) ? 'Invited' : 'Invite' }}
         </button>
       </li>
       <li *ngIf="playersPage.content.length === 0" class="empty">No players found.</li>
     </ul>
 
-    <mat-paginator *ngIf="playersPage"
+    <mat-paginator *ngIf="playersPage() as playersPage"
       [length]="playersPage.totalElements"
       [pageSize]="playerPageSize" [pageIndex]="playerPageIndex"
       [pageSizeOptions]="[5, 10, 20]"
@@ -42,9 +44,9 @@
   </section>
 
   <!-- View 2: whole teams -->
-  <section *ngIf="view === 'teams'">
+  <section *ngIf="view() === 'teams'">
     <ul class="row-list">
-      <li class="row" *ngFor="let t of teams">
+      <li class="row" *ngFor="let t of teams()">
         <div class="row-main">
           <mat-icon class="avatar-placeholder">groups</mat-icon>
           <div class="row-text">
@@ -53,20 +55,20 @@
           </div>
         </div>
         <button mat-stroked-button color="primary"
-          [disabled]="invitedTeamIds.has(t.id)" (click)="inviteTeam(t)">
-          <mat-icon>{{ invitedTeamIds.has(t.id) ? 'check' : 'group_add' }}</mat-icon>
-          {{ invitedTeamIds.has(t.id) ? 'Invited' : 'Invite all' }}
+          [disabled]="invitedTeamIds().has(t.id)" (click)="inviteTeam(t)">
+          <mat-icon>{{ invitedTeamIds().has(t.id) ? 'check' : 'group_add' }}</mat-icon>
+          {{ invitedTeamIds().has(t.id) ? 'Invited' : 'Invite all' }}
         </button>
       </li>
-      <li *ngIf="teams.length === 0" class="empty">No teams yet.</li>
+      <li *ngIf="teams().length === 0" class="empty">No teams yet.</li>
     </ul>
   </section>
 
   <!-- View 3: pick a team, then invite its players individually -->
-  <section *ngIf="view === 'teamPlayers'">
+  <section *ngIf="view() === 'teamPlayers'">
     <!-- Team picker -->
-    <ul class="row-list" *ngIf="!selectedTeam">
-      <li class="row clickable" *ngFor="let t of teams" (click)="openTeam(t)">
+    <ul class="row-list" *ngIf="!selectedTeam()">
+      <li class="row clickable" *ngFor="let t of teams()" (click)="openTeam(t)">
         <div class="row-main">
           <mat-icon class="avatar-placeholder">groups</mat-icon>
           <div class="row-text">
@@ -76,26 +78,28 @@
         </div>
         <mat-icon>chevron_right</mat-icon>
       </li>
-      <li *ngIf="teams.length === 0" class="empty">No teams yet.</li>
+      <li *ngIf="teams().length === 0" class="empty">No teams yet.</li>
     </ul>
 
     <!-- Drilled-in roster -->
-    <div *ngIf="selectedTeam">
+    <div *ngIf="selectedTeam() as selectedTeam">
       <button mat-button (click)="backToTeams()" class="back-btn">
         <mat-icon>arrow_back</mat-icon> {{ selectedTeam.name }}
       </button>
       <ul class="row-list">
         <li class="row" *ngFor="let p of selectedTeam.players">
           <div class="row-main">
-            <mat-icon class="avatar-placeholder">account_circle</mat-icon>
+            <img *ngIf="p.photo" [src]="p.photo" class="avatar" alt="" />
+            <mat-icon *ngIf="!p.photo" class="avatar-placeholder">account_circle</mat-icon>
             <div class="row-text">
               <span class="name">{{ p.name }}</span>
             </div>
           </div>
-          <button mat-stroked-button color="primary"
-            [disabled]="invitedPlayerIds.has(p.id)" (click)="invitePlayer(p)">
-            <mat-icon>{{ invitedPlayerIds.has(p.id) ? 'check' : 'person_add' }}</mat-icon>
-            {{ invitedPlayerIds.has(p.id) ? 'Invited' : 'Invite' }}
+          <span *ngIf="isMe(p)" class="you-tag">You</span>
+          <button *ngIf="!isMe(p)" mat-stroked-button color="primary"
+            [disabled]="invitedPlayerIds().has(p.id)" (click)="invitePlayer(p)">
+            <mat-icon>{{ invitedPlayerIds().has(p.id) ? 'check' : 'person_add' }}</mat-icon>
+            {{ invitedPlayerIds().has(p.id) ? 'Invited' : 'Invite' }}
           </button>
         </li>
         <li *ngIf="selectedTeam.players.length === 0" class="empty">This team has no players.</li>

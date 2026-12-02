@@ -1,0 +1,92 @@
+<div class="page">
+  <div *ngIf="loading()" class="loading"><mat-spinner diameter="36" /></div>
+  <p *ngIf="error()" class="error">{{ error() }}</p>
+
+  <ng-container *ngIf="!loading() && !error()">
+    <!-- Pending feedback -->
+    <section class="section">
+      <h3 class="section-title attention">
+        <mat-icon>rate_review</mat-icon> Pending Feedback
+        <span class="count-pill" *ngIf="pendingFeedback().length">{{ pendingFeedback().length }}</span>
+      </h3>
+      <div class="list" *ngIf="pendingFeedback().length; else noPending">
+        <mat-card class="row-card attention" *ngFor="let e of visiblePending()" [routerLink]="['/app/events', e.id]">
+          <mat-icon class="lead">priority_high</mat-icon>
+          <div class="info">
+            <div class="title">{{ e.location }}</div>
+            <div class="meta">
+              <span><mat-icon>event</mat-icon> {{ e.datetime | date:'MMM d, y, h:mm a' }}</span>
+              <span><mat-icon>sports_soccer</mat-icon> {{ e.matchType }}</span>
+            </div>
+          </div>
+          <button mat-flat-button class="accent-btn" [routerLink]="['/app/events', e.id]"
+            (click)="$event.stopPropagation()">
+            Leave feedback
+          </button>
+        </mat-card>
+        <button mat-button class="show-more" *ngIf="pendingFeedback().length > PREVIEW"
+          (click)="showAllPending.set(!showAllPending())">
+          {{ showAllPending() ? 'Show less' : 'Show all ' + pendingFeedback().length }}
+        </button>
+      </div>
+      <ng-template #noPending>
+        <mat-card class="empty-card"><mat-icon>task_alt</mat-icon> You're all caught up — no feedback needed.</mat-card>
+      </ng-template>
+    </section>
+
+    <!-- Upcoming matches -->
+    <section class="section">
+      <h3 class="section-title"><mat-icon>event_available</mat-icon> Upcoming Matches</h3>
+      <div class="list" *ngIf="upcoming().length; else noUpcoming">
+        <mat-card class="row-card" *ngFor="let e of visibleUpcoming()" [routerLink]="['/app/events', e.id]">
+          <div class="when">
+            <span class="status-chip" [class]="'status-' + statusClass(e.status)">{{ e.status }}</span>
+            <div class="time">{{ e.datetime | date:'h:mm a' }}</div>
+            <div class="date">{{ e.datetime | date:'EEE, MMM d' }}</div>
+          </div>
+          <div class="info">
+            <div class="title">{{ e.location }}</div>
+            <div class="meta">
+              <span><mat-icon>location_on</mat-icon> {{ e.region || 'TBD' }}</span>
+              <span><mat-icon>sports_soccer</mat-icon> {{ e.matchType }}</span>
+              <span><mat-icon>group</mat-icon> {{ totalPlayers(e) }} / {{ e.maxPlayers }}</span>
+              <span *ngIf="e.pitchPrice"><mat-icon>payments</mat-icon> {{ e.pitchPrice }} €</span>
+            </div>
+          </div>
+          <mat-icon class="chev">chevron_right</mat-icon>
+        </mat-card>
+        <button mat-button class="show-more" *ngIf="upcoming().length > PREVIEW"
+          (click)="showAllUpcoming.set(!showAllUpcoming())">
+          {{ showAllUpcoming() ? 'Show less' : 'Show all ' + upcoming().length }}
+        </button>
+      </div>
+      <ng-template #noUpcoming>
+        <mat-card class="empty-card">
+          <mat-icon>event_busy</mat-icon>
+          <span>You haven't registered for any upcoming matches.</span>
+          <button mat-stroked-button routerLink="/app/events">Find a match</button>
+        </mat-card>
+      </ng-template>
+    </section>
+
+    <!-- My teams -->
+    <section class="section">
+      <h3 class="section-title"><mat-icon>groups</mat-icon> My Teams</h3>
+      <div class="team-grid" *ngIf="teams().length; else noTeams">
+        <mat-card class="team-card" *ngFor="let t of teams()" [routerLink]="['/app/teams', t.id]">
+          <img *ngIf="t.logo" [src]="t.logo" class="team-logo" alt="" />
+          <mat-icon *ngIf="!t.logo" class="team-logo-placeholder">shield</mat-icon>
+          <div class="team-name">{{ t.name }}</div>
+          <div class="team-sub">{{ t.players.length }} player{{ t.players.length === 1 ? '' : 's' }}</div>
+        </mat-card>
+      </div>
+      <ng-template #noTeams>
+        <mat-card class="empty-card">
+          <mat-icon>shield</mat-icon>
+          <span>You're not part of any team yet.</span>
+          <button mat-stroked-button routerLink="/app/teams">Browse teams</button>
+        </mat-card>
+      </ng-template>
+    </section>
+  </ng-container>
+</div>
