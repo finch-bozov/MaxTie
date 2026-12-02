@@ -1,11 +1,14 @@
 <mat-sidenav-container class="shell-container">
   <mat-sidenav mode="side" opened class="sidenav">
-    <div class="brand">
-      <span class="brand-logo"><mat-icon>sports_soccer</mat-icon></span>
-      <span class="brand-text">Max<span class="brand-accent">Tie</span></span>
-    </div>
+    <a class="brand" routerLink="/app/dashboard" aria-label="MaxTie home">
+      <img src="maxtie-logo.png" alt="MaxTie – Organize, Play, Compete" />
+    </a>
 
     <nav class="nav">
+      <a class="nav-item" routerLink="/app/dashboard" routerLinkActive="active">
+        <mat-icon>home</mat-icon>
+        <span>Home</span>
+      </a>
       <a class="nav-item" routerLink="/app/events" routerLinkActive="active">
         <mat-icon>calendar_today</mat-icon>
         <span>Events</span>

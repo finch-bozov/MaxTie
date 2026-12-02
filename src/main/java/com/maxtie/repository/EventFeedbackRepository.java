@@ -11,6 +11,10 @@ public interface EventFeedbackRepository extends JpaRepository<EventFeedback, Lo
 
     Optional<EventFeedback> findByEvent_IdAndPlayer_Id(Long eventId, Long playerId);
 
+    /** IDs of events for which the given player has already submitted feedback. */
+    @Query("SELECT f.event.id FROM EventFeedback f WHERE f.player.id = :playerId")
+    java.util.List<Long> findEventIdsByPlayerId(@Param("playerId") Long playerId);
+
     /** All feedback submitted for an event (used for the aggregate summary). */
     java.util.List<EventFeedback> findByEvent_Id(Long eventId);
 

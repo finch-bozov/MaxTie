@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
@@ -36,7 +36,8 @@ import { PlayerCardComponent } from '../../core/components/player-card/player-ca
 })
 export class EventDetailComponent implements OnInit {
   event$!: Observable<Event>;
-  me?: Player;
+  /** Signal so the edit/manage buttons re-render when the user loads, regardless of change-detection timing. */
+  me = signal<Player | undefined>(undefined);
   myFeedback: Feedback | null = null;
   timeline: MatchTimeline | null = null;
 
@@ -61,9 +62,7 @@ export class EventDetailComponent implements OnInit {
       switchMap(() => this.eventService.get(this.eventId))
     );
 
-    this.playerService.me().subscribe(p => {
-      this.me = p;
-    });
+    this.playerService.me().subscribe(p => this.me.set(p));
 
     // React to the route id so navigating between occurrences (same component
     // instance, so ngOnInit does not re-run) reloads everything for the new id.
@@ -100,14 +99,16 @@ export class EventDetailComponent implements OnInit {
 
   /** True if the current user is a registered participant of the event. */
   attended(event: Event): boolean {
-    return !!this.me && event.players.some(p => p.id === this.me!.id);
+    const me = this.me();
+    return !!me && event.players.some(p => p.id === me.id);
   }
 
   /** Admin or the event's creator may edit/cancel/manage the event. */
   canEdit(event: Event): boolean {
-    if (!this.me) return false;
-    const isAdmin = this.me.roles.includes('ADMIN');
-    const isCreator = event.createdById != null && event.createdById === this.me.id;
+    const me = this.me();
+    if (!me) return false;
+    const isAdmin = me.roles.includes('ADMIN');
+    const isCreator = event.createdById != null && event.createdById === me.id;
     return isAdmin || isCreator;
   }
 
@@ -137,9 +138,10 @@ export class EventDetailComponent implements OnInit {
   }
 
   openFeedback(event: Event) {
-    if (!this.me) return;
+    const me = this.me();
+    if (!me) return;
     const ref = this.dialog.open(FeedbackDialogComponent, {
-      data: { event, me: this.me, existing: this.myFeedback },
+      data: { event, me, existing: this.myFeedback },
     });
     ref.afterClosed().subscribe(payload => {
       if (!payload) return;
