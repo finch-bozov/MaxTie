@@ -10,6 +10,7 @@ public record InvitationResponse(
     Long eventId,
     String eventLocation,
     OffsetDateTime eventDatetime,
+    Long invitedById,
     String invitedByName,
     InvitationStatus status
 ) {}

@@ -1,38 +1,36 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NgFor, NgIf, AsyncPipe } from '@angular/common';
-import { BehaviorSubject, Observable, debounceTime, distinctUntilChanged, switchMap, forkJoin, of } from 'rxjs';
+import { BehaviorSubject, Observable, switchMap, shareReplay, forkJoin, of } from 'rxjs';
+import { TeamJoinDialogComponent } from '../../shell/notification-bell/team-join-dialog.component';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { TeamService } from '../../core/services/team.service';
 import { PlayerService } from '../../core/services/player.service';
 import { Team, Player } from '../../core/models/models';
-import { TeamConflictDialogComponent, TeamConflictResult } from './team-conflict-dialog.component';
+import { TeamInvitePlayersDialogComponent } from './team-invite-players-dialog.component';
 import { PlayerCardComponent } from '../../core/components/player-card/player-card.component';
 import { NavigationService } from '../../core/services/navigation.service';
 
 @Component({
   selector: 'app-team-detail',
   standalone: true,
-  imports: [MatCardModule, MatButtonModule, MatIconModule, MatListModule, MatAutocompleteModule,
-    MatFormFieldModule, MatInputModule, MatDialogModule, ReactiveFormsModule, NgFor, NgIf, AsyncPipe, RouterLink, PlayerCardComponent],
+  imports: [MatTooltipModule, MatCardModule, MatButtonModule, MatIconModule, MatListModule,
+    MatDialogModule, NgFor, NgIf, AsyncPipe, RouterLink, PlayerCardComponent],
   templateUrl: './team-detail.component.html',
   styleUrls: ['./team-detail.component.scss']
 })
 export class TeamDetailComponent implements OnInit {
   team$!: Observable<Team>;
-  searchResults: Player[] = [];
-  searchCtrl = new FormControl('');
+  /** Current user, used to gate owner/admin-only actions. */
+  me = signal<Player | undefined>(undefined);
 
   private teamId!: number;
-  private currentMembers: Player[] = [];
   private reload$ = new BehaviorSubject<void>(undefined);
 
   constructor(
@@ -41,71 +39,71 @@ export class TeamDetailComponent implements OnInit {
     private teamService: TeamService,
     private playerService: PlayerService,
     private dialog: MatDialog,
+    private snack: MatSnackBar,
     public nav: NavigationService
   ) {}
 
   ngOnInit() {
     this.teamId = Number(this.route.snapshot.paramMap.get('id'));
     this.team$ = this.reload$.pipe(
-      switchMap(() => this.teamService.get(this.teamId))
+      switchMap(() => this.teamService.get(this.teamId)),
+      shareReplay({ bufferSize: 1, refCount: true })
     );
-    // Track current members so we can skip already-present players.
-    this.team$.subscribe(t => { this.currentMembers = t.players; this.loadedName = t.name; });
+    this.playerService.me().subscribe(me => this.me.set(me));
+  }
 
-    this.searchCtrl.valueChanges.pipe(
-      debounceTime(300),
-      distinctUntilChanged(),
-      switchMap(() => this.playerService.list(0, 20))
-    ).subscribe(p => {
-      const q = (this.searchCtrl.value ?? '').toLowerCase();
-      this.searchResults = p.content.filter(pl =>
-        pl.name.toLowerCase().includes(q)
-      );
+  /** Open the player search dialog (same UX as Events > Invite players). */
+  openInvite(team: Team) {
+    this.dialog.open(TeamInvitePlayersDialogComponent, {
+      data: { teamId: team.id, teamName: team.name, memberIds: team.players.map(p => p.id) },
+      width: '560px',
+      autoFocus: false,
     });
   }
 
-  onPlayerSelected(player: Player) {
-    this.searchCtrl.setValue('');
-    this.searchResults = [];
+  /** Set once the current user has sent a join request in this session. */
+  requested = signal(false);
 
-    if (this.currentMembers.some(p => p.id === player.id)) {
-      return; // already in this team
-    }
+  /** Non-managers can ask to join a team that is open for applications. */
+  canRequestToJoin(team: Team): boolean {
+    return !!this.me() && !!team.openForApplications && !this.isMember(team) && !this.canManage(team);
+  }
 
-    // Check whether the player is already on other teams.
-    this.teamService.teamsByPlayer(player.id).subscribe(teams => {
-      const otherTeams = teams.filter(t => t.id !== this.teamId);
-      if (otherTeams.length === 0) {
-        this.doAdd(player.id);
-        return;
-      }
-
-      const ref = this.dialog.open(TeamConflictDialogComponent, {
-        data: { playerName: player.name, targetTeamName: this.teamName(), otherTeams },
-      });
-      ref.afterClosed().subscribe((result?: TeamConflictResult) => {
-        if (!result) return;
-        switch (result.choice) {
-          case 'ignore':
-            this.doAdd(player.id);
-            break;
-          case 'cancel':
-            break;
-          case 'switch':
-            // Leave all other teams, then join this one.
-            forkJoin(
-              result.otherTeams.length
-                ? result.otherTeams.map(t => this.teamService.removePlayer(t.id, player.id))
-                : [of(null)]
-            ).subscribe(() => this.doAdd(player.id));
-            break;
-        }
-      });
+  requestToJoin(team: Team) {
+    this.teamService.requestToJoin(team.id).subscribe({
+      next: () => { this.requested.set(true); this.snack.open('Request sent to the team owner', 'OK', { duration: 3000 }); },
+      error: err => this.snack.open(err?.error?.error ?? 'Failed to send request', 'Dismiss', { duration: 4000 }),
     });
   }
 
-  private doAdd(playerId: number) {
-    this.teamService.addPlayer(this.teamId, playerId).subscribe(() => this.reload$.next());
+  /** True when the current user is on this team's roster. */
+  isMember(team: Team): boolean {
+    const me = this.me();
+    return !!me && team.players.some(p => p.id === me.id);
+  }
+
+  /**
+   * An owner/admin who is not on the roster (e.g. removed themselves) can re-join
+   * directly, with no invitation. If they are on other teams they choose what to do.
+   */
+  joinSelf(team: Team) {
+    const me = this.me();
+    if (!me) return;
+    this.teamService.teamsByPlayer(me.id).subscribe(teams => {
+      const otherTeams = teams.filter(t => t.id !== team.id);
+      if (otherTeams.length === 0) { this.doJoin(team.id, me.id, []); return; }
+      this.dialog.open(TeamJoinDialogComponent, { data: { targetTeamName: team.name, otherTeams } })
+        .afterClosed().subscribe((leave?: boolean) => {
+          if (leave === undefined) return;
+          this.doJoin(team.id, me.id, leave ? otherTeams : []);
+        });
+    });
+  }
+
+  private doJoin(teamId: number, playerId: number, leave: Team[]) {
+    forkJoin(leave.length ? leave.map(t => this.teamService.removePlayer(t.id, playerId)) : [of(null)])
+      .pipe(switchMap(() => this.teamService.addPlayer(teamId, playerId)))
+      .subscribe(() => this.reload$.next());
   }
 
   removePlayer(player: Player) {
@@ -136,13 +134,16 @@ export class TeamDetailComponent implements OnInit {
     );
   }
 
-  private teamName(): string {
-    return this.loadedName ?? 'this team';
+  /** Owner or admin may edit the team and manage its roster. Legacy teams without an owner are open to all. */
+  canManage(team: Team): boolean {
+    const me = this.me();
+    if (!me) return false;
+    return me.roles.includes('ADMIN') || team.createdById == null || team.createdById === me.id;
   }
-  private loadedName?: string;
 
-  displayPlayer(p: Player) {
-    return p ? p.name : '';
+  /** Deleting a team is admin-only on the backend. */
+  isAdmin(): boolean {
+    return !!this.me()?.roles.includes('ADMIN');
   }
 
   delete(id: number) {

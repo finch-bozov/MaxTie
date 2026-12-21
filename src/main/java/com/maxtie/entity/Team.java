@@ -22,6 +22,10 @@ public class Team {
 
     private String logo;
 
+    /** When true, any player may ask to join; the owner/admin accepts or declines. */
+    @Column(nullable = false)
+    private boolean openForApplications = false;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by_player_id")
     private Player createdBy;

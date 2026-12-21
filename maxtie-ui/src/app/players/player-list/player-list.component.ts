@@ -26,7 +26,7 @@ interface PlayerPage {
 })
 export class PlayerListComponent implements OnInit {
   searchCtrl = new FormControl('');
-  pageSize = 12;
+  pageSize = 24;
   pageIndex = 0;
 
   page$!: Observable<PlayerPage>;

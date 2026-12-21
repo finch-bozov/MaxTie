@@ -14,5 +14,7 @@ public record NotificationResponse(
     String message,
     boolean read,
     OffsetDateTime createdAt,
-    InvitationResponse invitation
+    InvitationResponse invitation,
+    TeamInvitationResponse teamInvitation,
+    TeamJoinRequestResponse joinRequest
 ) {}

@@ -37,6 +37,8 @@ public class InvitationService {
         Event event = eventService.findOrThrow(eventId);
         if (!eventService.canManage(event, requester))
             throw new AccessDeniedException("Only the event creator or an admin can invite players");
+        if (playerIds.contains(requester.getId()))
+            throw new IllegalArgumentException("You cannot invite yourself");
 
         int created = 0;
         for (Long playerId : playerIds) {
@@ -59,6 +61,7 @@ public class InvitationService {
         Team team = teamService.findOrThrow(teamId);
         int created = 0;
         for (Player member : team.getPlayers()) {
+            if (member.getId().equals(requester.getId())) continue; // never invite yourself
             if (inviteOne(event, member.getId(), requester)) created++;
         }
         return created;

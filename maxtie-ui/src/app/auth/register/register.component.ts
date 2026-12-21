@@ -39,7 +39,7 @@ export class RegisterComponent {
     this.loading = true;
     this.error = '';
     this.auth.register(this.form.value).subscribe({
-      next: () => this.router.navigate(['/app/events']),
+      next: () => this.router.navigate(['/app/dashboard']),
       error: (err) => {
         this.error = err.error?.error ?? 'Registration failed';
         this.loading = false;

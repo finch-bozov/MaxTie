@@ -6,9 +6,12 @@ import { MatBadgeModule } from '@angular/material/badge';
 import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { TeamJoinDialogComponent } from './team-join-dialog.component';
 import { NgFor, NgIf, DatePipe } from '@angular/common';
 import { Notification, EnrollResult } from '../../core/models/models';
 import { NotificationService } from '../../core/services/notification.service';
+import { TeamService } from '../../core/services/team.service';
 import { InvitationService } from '../../core/services/invitation.service';
 
 @Component({
@@ -16,7 +19,7 @@ import { InvitationService } from '../../core/services/invitation.service';
   standalone: true,
   imports: [
     MatIconModule, MatButtonModule, MatBadgeModule, MatMenuModule,
-    MatProgressSpinnerModule, NgFor, NgIf, DatePipe
+    MatProgressSpinnerModule, MatDialogModule, NgFor, NgIf, DatePipe
   ],
   templateUrl: './notification-bell.component.html',
   styleUrls: ['./notification-bell.component.scss']
@@ -29,8 +32,10 @@ export class NotificationBellComponent implements OnInit {
   constructor(
     public notificationService: NotificationService,
     private invitationService: InvitationService,
+    private teamService: TeamService,
     private router: Router,
-    private snack: MatSnackBar
+    private snack: MatSnackBar,
+    private dialog: MatDialog
   ) {}
 
   ngOnInit() {
@@ -55,7 +60,8 @@ export class NotificationBellComponent implements OnInit {
   }
 
   /** Navigate to the related event's detail page and close the menu. */
-  openEvent(n: Notification) {
+  openEvent(n: Notification, ev?: Event) {
+    ev?.stopPropagation();
     if (!n.invitation) return;
     this.menuTrigger?.closeMenu();
     this.router.navigate(['/app/events', n.invitation.eventId]);
@@ -75,6 +81,93 @@ export class NotificationBellComponent implements OnInit {
     if (!n.invitation) return;
     this.invitationService.decline(n.invitation.id).subscribe({
       next: () => { this.applyResponse(n, 'Declined'); this.toast('Invitation declined'); },
+      error: err => this.toastError(err),
+    });
+  }
+
+  /** Navigate to the invited team's page and close the menu. */
+  openTeam(n: Notification, ev?: Event) {
+    ev?.stopPropagation();
+    if (!n.teamInvitation) return;
+    this.menuTrigger?.closeMenu();
+    this.router.navigate(['/app/teams', n.teamInvitation.teamId]);
+  }
+
+  acceptTeam(n: Notification, ev: MouseEvent) {
+    ev.stopPropagation();
+    if (!n.teamInvitation) return;
+    this.sendTeamAccept(n, undefined);
+  }
+
+  /** First call has no choice; if the server says NEEDS_DECISION we ask the invitee, then retry. */
+  private sendTeamAccept(n: Notification, leaveOtherTeams: boolean | undefined) {
+    const inv = n.teamInvitation!;
+    this.invitationService.acceptTeamInvitation(inv.id, leaveOtherTeams).subscribe({
+      next: res => {
+        if (res.result === 'NEEDS_DECISION') {
+          this.dialog.open(TeamJoinDialogComponent, {
+            data: { targetTeamName: inv.teamName, otherTeams: res.otherTeams },
+          }).afterClosed().subscribe(choice => {
+            if (choice !== undefined) this.sendTeamAccept(n, choice);
+          });
+          return;
+        }
+        inv.status = 'Accepted';
+        this.toast(res.result === 'ALREADY_IN' ? 'You are already in this team' : `You joined ${inv.teamName}`);
+      },
+      error: err => this.toastError(err),
+    });
+  }
+
+  declineTeam(n: Notification, ev: MouseEvent) {
+    ev.stopPropagation();
+    if (!n.teamInvitation) return;
+    this.invitationService.declineTeamInvitation(n.teamInvitation.id).subscribe({
+      next: () => { n.teamInvitation!.status = 'Declined'; this.toast('Invitation declined'); },
+      error: err => this.toastError(err),
+    });
+  }
+
+  openRequestTeam(n: Notification, ev?: Event) {
+    ev?.stopPropagation();
+    if (!n.joinRequest) return;
+    this.menuTrigger?.closeMenu();
+    this.router.navigate(['/app/teams', n.joinRequest.teamId]);
+  }
+
+  /** Open the profile of the player who sent a team or event invitation. */
+  openInviter(n: Notification, ev: Event) {
+    ev.stopPropagation();
+    const id = n.teamInvitation?.invitedById ?? n.invitation?.invitedById;
+    if (id == null) return;
+    this.menuTrigger?.closeMenu();
+    this.router.navigate(['/app/players', id]);
+  }
+
+  /** Open the applicant's player profile. */
+  openRequestPlayer(n: Notification, ev: Event) {
+    ev.stopPropagation();
+    if (!n.joinRequest) return;
+    this.menuTrigger?.closeMenu();
+    this.router.navigate(['/app/players', n.joinRequest.playerId]);
+  }
+
+  acceptRequest(n: Notification, ev: MouseEvent) {
+    ev.stopPropagation();
+    const r = n.joinRequest;
+    if (!r) return;
+    this.teamService.acceptJoinRequest(r.id).subscribe({
+      next: () => { r.status = 'Accepted'; this.toast(`${r.playerName} joined ${r.teamName}`); },
+      error: err => this.toastError(err),
+    });
+  }
+
+  declineRequest(n: Notification, ev: MouseEvent) {
+    ev.stopPropagation();
+    const r = n.joinRequest;
+    if (!r) return;
+    this.teamService.declineJoinRequest(r.id).subscribe({
+      next: () => { r.status = 'Declined'; this.toast('Request declined'); },
       error: err => this.toastError(err),
     });
   }

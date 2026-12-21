@@ -9,6 +9,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./shell/shell.component').then(m => m.ShellComponent),
     children: [
+      { path: 'dashboard', loadComponent: () => import('./dashboard/dashboard.component').then(m => m.DashboardComponent) },
       { path: 'profile', loadComponent: () => import('./profile/profile.component').then(m => m.ProfileComponent) },
       { path: 'players',     loadComponent: () => import('./players/player-list/player-list.component').then(m => m.PlayerListComponent) },
       { path: 'players/:id', loadComponent: () => import('./players/player-profile/player-profile.component').then(m => m.PlayerProfileComponent) },
@@ -20,7 +21,7 @@ export const routes: Routes = [
       { path: 'teams/new',       loadComponent: () => import('./teams/team-form/team-form.component').then(m => m.TeamFormComponent) },
       { path: 'teams/:id',       loadComponent: () => import('./teams/team-detail/team-detail.component').then(m => m.TeamDetailComponent) },
       { path: 'teams/:id/edit',  loadComponent: () => import('./teams/team-form/team-form.component').then(m => m.TeamFormComponent) },
-      { path: '', redirectTo: 'events', pathMatch: 'full' },
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
     ]
   },
   { path: '**', redirectTo: 'login' }

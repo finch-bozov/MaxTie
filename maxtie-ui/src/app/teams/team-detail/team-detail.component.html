@@ -4,11 +4,22 @@
     <img *ngIf="team.logo" [src]="team.logo" class="team-logo" alt="logo" />
     <mat-icon *ngIf="!team.logo" class="team-logo-placeholder">shield</mat-icon>
     <h2>{{ team.name }}</h2>
+    <mat-icon *ngIf="team.openForApplications" class="open-icon" matTooltip="Open for applications" aria-label="Open for applications">how_to_reg</mat-icon>
     <div class="actions">
-      <button mat-stroked-button [routerLink]="['/app/teams', team.id, 'edit']">
+      <button *ngIf="canManage(team)" mat-stroked-button [routerLink]="['/app/teams', team.id, 'edit']">
         <mat-icon>edit</mat-icon> Edit
       </button>
-      <button mat-stroked-button color="warn" (click)="delete(team.id)">
+      <button *ngIf="canRequestToJoin(team)" mat-flat-button color="primary"
+        [disabled]="requested()" (click)="requestToJoin(team)">
+        <mat-icon>how_to_reg</mat-icon> {{ requested() ? 'Request sent' : 'Request to join' }}
+      </button>
+      <button *ngIf="canManage(team) && me() && !isMember(team)" mat-flat-button color="primary" (click)="joinSelf(team)">
+        <mat-icon>login</mat-icon> Join team
+      </button>
+      <button *ngIf="canManage(team)" mat-stroked-button color="primary" (click)="openInvite(team)">
+        <mat-icon>person_add</mat-icon> Invite Player
+      </button>
+      <button *ngIf="isAdmin()" mat-stroked-button color="warn" (click)="delete(team.id)">
         <mat-icon>delete</mat-icon> Delete
       </button>
     </div>
@@ -17,20 +28,9 @@
   <mat-card>
     <mat-card-header><mat-card-title>Players</mat-card-title></mat-card-header>
     <mat-card-content>
-      <!-- Player search -->
-      <mat-form-field appearance="outline" class="search-field">
-        <mat-label>Add player</mat-label>
-        <input matInput [formControl]="searchCtrl" [matAutocomplete]="auto" placeholder="Search by name..." />
-        <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayPlayer" (optionSelected)="onPlayerSelected($event.option.value)">
-          <mat-option *ngFor="let p of searchResults" [value]="p">
-            {{ p.name }}
-          </mat-option>
-        </mat-autocomplete>
-      </mat-form-field>
-
       <div class="player-cards">
         <app-player-card *ngFor="let p of sortedPlayers(team.players)"
-          [player]="p" [removable]="true" (remove)="removePlayer($event)" />
+          [player]="p" [removable]="canManage(team)" (remove)="removePlayer($event)" />
         <p *ngIf="team.players.length === 0" class="empty">No players in this team yet.</p>
       </div>
     </mat-card-content>

@@ -1,6 +1,6 @@
 <div class="page">
   <div class="page-header">
-    <button mat-icon-button routerLink="/app/teams"><mat-icon>arrow_back</mat-icon></button>
+    <button mat-icon-button type="button" (click)="goBack()"><mat-icon>arrow_back</mat-icon></button>
     <h2>{{ isEdit ? 'Edit Team' : 'New Team' }}</h2>
   </div>
   <mat-card>
@@ -14,9 +14,12 @@
           <label class="photo-label">Logo (optional)</label>
           <app-image-upload formControlName="logo" label="logo"></app-image-upload>
         </div>
-        <p class="error" *ngIf="error">{{ error }}</p>
+        <mat-slide-toggle formControlName="openForApplications">
+          Open for applications (players can request to join)
+        </mat-slide-toggle>
+        <p class="error" *ngIf="error()">{{ error() }}</p>
         <div class="form-actions">
-          <button mat-button type="button" routerLink="/app/teams">Cancel</button>
+          <button mat-button type="button" (click)="goBack()">Cancel</button>
           <button mat-flat-button type="submit" [disabled]="form.invalid">
             {{ isEdit ? 'Save Changes' : 'Create Team' }}
           </button>

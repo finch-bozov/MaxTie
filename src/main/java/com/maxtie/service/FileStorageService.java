@@ -12,6 +12,7 @@ import java.nio.file.Paths;
 import java.util.Set;
 import java.util.UUID;
 
+@lombok.extern.slf4j.Slf4j
 @Service
 public class FileStorageService {
 
@@ -32,6 +33,7 @@ public class FileStorageService {
         this.maxSize = maxSize;
         try {
             Files.createDirectories(this.root);
+            log.info("Storing uploaded files in {}", this.root);
         } catch (IOException e) {
             throw new UncheckedIOException("Could not create upload directory", e);
         }

@@ -1,11 +1,12 @@
-.page { max-width: 640px; }
+.page { max-width: 1000px; }
 .page-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
-h2 { margin: 0; flex: 1; font-weight: 700; }
+h2 { margin: 0; flex: 1 1 auto; min-width: 120px; font-weight: 700; overflow-wrap: break-word; }
 
 .team-logo { width: 48px; height: 48px; object-fit: contain; border-radius: 6px; }
 .team-logo-placeholder { font-size: 48px; width: 48px; height: 48px; color: var(--text-faint); }
 
-.actions { display: flex; gap: 8px; }
+.actions { display: flex; gap: 8px; flex-shrink: 0; }
+.actions button { white-space: nowrap; }
 
 .search-field { width: 100%; margin-bottom: 8px; }
 
@@ -17,3 +18,10 @@ h2 { margin: 0; flex: 1; font-weight: 700; }
 .player-link:hover { text-decoration: underline; }
 
 .player-cards { display: flex; flex-direction: column; gap: 8px; }
+
+.open-icon {
+  flex-shrink: 0;
+  color: #2e9d57;
+  font-size: 22px; width: 22px; height: 22px;
+  cursor: help;
+}

@@ -38,6 +38,16 @@ public class Notification {
     @JoinColumn(name = "invitation_id")
     private EventInvitation invitation;
 
+    /** The team invitation this notification is about, when applicable. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "team_invitation_id")
+    private TeamInvitation teamInvitation;
+
+    /** The team join request this notification is about, when applicable. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "join_request_id")
+    private TeamJoinRequest joinRequest;
+
     @Column(nullable = false)
     private boolean readFlag = false;
 

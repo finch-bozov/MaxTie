@@ -2,6 +2,10 @@ package com.maxtie.service;
 
 import com.maxtie.dto.response.InvitationResponse;
 import com.maxtie.dto.response.NotificationResponse;
+import com.maxtie.dto.response.TeamInvitationResponse;
+import com.maxtie.entity.TeamInvitation;
+import com.maxtie.entity.TeamJoinRequest;
+import com.maxtie.dto.response.TeamJoinRequestResponse;
 import com.maxtie.entity.EventInvitation;
 import com.maxtie.entity.Notification;
 import com.maxtie.entity.Player;
@@ -28,6 +32,38 @@ public class NotificationService {
         n.setRecipient(recipient);
         n.setType(NotificationType.EVENT_INVITATION);
         n.setInvitation(invitation);
+        n.setMessage(message);
+        return notificationRepository.save(n);
+    }
+
+    /** Create a notification linked to a team invitation and persist it. */
+    @Transactional
+    public Notification createTeamInvitationNotification(Player recipient, TeamInvitation invitation, String message) {
+        Notification n = new Notification();
+        n.setRecipient(recipient);
+        n.setType(NotificationType.TEAM_INVITATION);
+        n.setTeamInvitation(invitation);
+        n.setMessage(message);
+        return notificationRepository.save(n);
+    }
+
+    /** Create a notification linked to a team join request and persist it. */
+    @Transactional
+    public Notification createJoinResultNotification(Player recipient, TeamJoinRequest request, String message) {
+        Notification n = new Notification();
+        n.setRecipient(recipient);
+        n.setType(NotificationType.TEAM_JOIN_RESULT);
+        n.setJoinRequest(request);
+        n.setMessage(message);
+        return notificationRepository.save(n);
+    }
+
+    @Transactional
+    public Notification createJoinRequestNotification(Player recipient, TeamJoinRequest request, String message) {
+        Notification n = new Notification();
+        n.setRecipient(recipient);
+        n.setType(NotificationType.TEAM_JOIN_REQUEST);
+        n.setJoinRequest(request);
         n.setMessage(message);
         return notificationRepository.save(n);
     }
@@ -67,12 +103,32 @@ public class NotificationService {
                 i.getEvent().getId(),
                 i.getEvent().getLocation(),
                 i.getEvent().getDatetime(),
+                i.getInvitedBy() != null ? i.getInvitedBy().getId() : null,
                 i.getInvitedBy() != null ? i.getInvitedBy().getName() : null,
                 i.getStatus()
             );
         }
+        TeamInvitationResponse teamInv = null;
+        TeamInvitation t = n.getTeamInvitation();
+        if (t != null) {
+            teamInv = new TeamInvitationResponse(
+                t.getId(),
+                t.getTeam().getId(),
+                t.getTeam().getName(),
+                t.getInvitedBy() != null ? t.getInvitedBy().getId() : null,
+                t.getInvitedBy() != null ? t.getInvitedBy().getName() : null,
+                t.getStatus()
+            );
+        }
+        TeamJoinRequestResponse joinReq = null;
+        TeamJoinRequest r = n.getJoinRequest();
+        if (r != null) {
+            joinReq = new TeamJoinRequestResponse(
+                r.getId(), r.getTeam().getId(), r.getTeam().getName(),
+                r.getPlayer().getId(), r.getPlayer().getName(), r.getStatus());
+        }
         return new NotificationResponse(
-            n.getId(), n.getType(), n.getMessage(), n.isReadFlag(), n.getCreatedAt(), inv
+            n.getId(), n.getType(), n.getMessage(), n.isReadFlag(), n.getCreatedAt(), inv, teamInv, joinReq
         );
     }
 }

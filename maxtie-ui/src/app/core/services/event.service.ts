@@ -33,6 +33,11 @@ export class EventService {
     return this.http.get<Event[]>(`${this.base}/mine`);
   }
 
+  /** Finished events the user attended but hasn't submitted feedback for. */
+  pendingFeedback() {
+    return this.http.get<Event[]>(`${this.base}/pending-feedback`);
+  }
+
   create(payload: object) {
     return this.http.post<Event>(this.base, payload);
   }

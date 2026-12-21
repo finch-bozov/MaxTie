@@ -19,7 +19,8 @@
 .row.clickable:hover { background: var(--surface-2); }
 
 .row-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.avatar-placeholder { color: var(--text-faint); }
+.avatar-placeholder { color: var(--text-faint); width: 40px; height: 40px; font-size: 40px; flex-shrink: 0; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
 
 .row-text { display: flex; flex-direction: column; min-width: 0; }
 .row-text .name { font-weight: 500; color: var(--text); }
@@ -27,3 +28,5 @@
 
 .back-btn { margin-bottom: 4px; }
 .empty { padding: 16px 4px; color: var(--text-muted); text-align: center; }
+
+.you-tag { font-size: 0.85rem; color: var(--text-muted); padding: 0 12px; }

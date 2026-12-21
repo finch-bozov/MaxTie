@@ -21,9 +21,33 @@
 
     <ul class="notif-list" *ngIf="!loading && notifications.length > 0">
       <li class="notif-item" *ngFor="let n of notifications" [class.unread]="!n.read">
-        <div class="notif-body" [class.clickable]="n.invitation"
-          (click)="openEvent(n)">
+        <div class="notif-body" [class.clickable]="n.invitation || n.teamInvitation || n.joinRequest"
+          (click)="n.joinRequest ? openRequestTeam(n) : n.teamInvitation ? openTeam(n) : openEvent(n)">
           <div class="notif-message">{{ n.message }}</div>
+          <div class="notif-meta notif-links" *ngIf="n.type === 'Team Join Request' && n.joinRequest">
+            <a href="javascript:void(0)" (click)="openRequestPlayer(n, $event)">
+              <mat-icon class="link-icon">person</mat-icon>{{ n.joinRequest.playerName }}
+            </a>
+            <a href="javascript:void(0)" (click)="openRequestTeam(n, $event)">
+              <mat-icon class="link-icon">groups</mat-icon>{{ n.joinRequest.teamName }}
+            </a>
+          </div>
+          <div class="notif-meta notif-links" *ngIf="n.type === 'Team Invitation' && n.teamInvitation">
+            <a *ngIf="n.teamInvitation.invitedById != null" href="javascript:void(0)" (click)="openInviter(n, $event)">
+              <mat-icon class="link-icon">person</mat-icon>{{ n.teamInvitation.invitedByName }}
+            </a>
+            <a href="javascript:void(0)" (click)="openTeam(n, $event)">
+              <mat-icon class="link-icon">groups</mat-icon>{{ n.teamInvitation.teamName }}
+            </a>
+          </div>
+          <div class="notif-meta notif-links" *ngIf="n.invitation">
+            <a *ngIf="n.invitation.invitedById != null" href="javascript:void(0)" (click)="openInviter(n, $event)">
+              <mat-icon class="link-icon">person</mat-icon>{{ n.invitation.invitedByName }}
+            </a>
+            <a href="javascript:void(0)" (click)="openEvent(n, $event)">
+              <mat-icon class="link-icon">event</mat-icon>{{ n.invitation.eventLocation }}
+            </a>
+          </div>
           <div class="notif-meta" *ngIf="n.invitation">
             {{ n.invitation.eventLocation }} · {{ n.invitation.eventDatetime | date:'EEE, MMM d · HH:mm' }}
           </div>
@@ -40,6 +64,38 @@
             (click)="decline(n, $event)">
             <mat-icon>cancel</mat-icon>
           </button>
+        </div>
+
+        <div class="notif-actions"
+          *ngIf="n.teamInvitation && n.teamInvitation.status === 'Pending'">
+          <button mat-icon-button color="primary" aria-label="Accept"
+            (click)="acceptTeam(n, $event)">
+            <mat-icon>check_circle</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" aria-label="Decline"
+            (click)="declineTeam(n, $event)">
+            <mat-icon>cancel</mat-icon>
+          </button>
+        </div>
+
+        <div class="notif-actions"
+          *ngIf="n.type === 'Team Join Request' && n.joinRequest && n.joinRequest.status === 'Pending'">
+          <button mat-icon-button color="primary" aria-label="Accept request"
+            (click)="acceptRequest(n, $event)">
+            <mat-icon>check_circle</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" aria-label="Decline request"
+            (click)="declineRequest(n, $event)">
+            <mat-icon>cancel</mat-icon>
+          </button>
+        </div>
+
+        <div class="notif-status" *ngIf="n.type === 'Team Join Request' && n.joinRequest && n.joinRequest.status !== 'Pending'">
+          {{ n.joinRequest.status }}
+        </div>
+
+        <div class="notif-status" *ngIf="n.teamInvitation && n.teamInvitation.status !== 'Pending'">
+          {{ n.teamInvitation.status }}
         </div>
 
         <div class="notif-status" *ngIf="n.invitation && n.invitation.status !== 'Pending'">

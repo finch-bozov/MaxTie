@@ -7,5 +7,6 @@ public record TeamResponse(
     String name,
     String logo,
     Long createdById,
+    boolean openForApplications,
     List<PlayerResponse> players
 ) {}
