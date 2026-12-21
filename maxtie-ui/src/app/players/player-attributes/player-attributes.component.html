@@ -1,0 +1,35 @@
+<ng-container *ngIf="data() as data">
+  <div class="header">
+    <ng-container *ngIf="data.gkRating != null; else outfieldOnly">
+      <div class="ovr gk" title="Goalkeeping rating (0-100)">
+        <span class="ovr-value">{{ data.gkRating }}</span>
+        <span class="ovr-label">GK</span>
+      </div>
+      <div class="ovr secondary" title="Outfield overall (0-100)">
+        <span class="ovr-value">{{ data.overall != null ? data.overall : '–' }}</span>
+        <span class="ovr-label">OVR</span>
+      </div>
+    </ng-container>
+    <ng-template #outfieldOnly>
+      <div class="ovr" title="Overall (0-100)">
+        <span class="ovr-value">{{ data.overall != null ? data.overall : '–' }}</span>
+        <span class="ovr-label">OVR</span>
+      </div>
+    </ng-template>
+  </div>
+
+  <div class="groups">
+    <div class="group" *ngFor="let g of data.groups">
+      <div class="group-title">{{ g.category }}</div>
+      <div class="attr" *ngFor="let a of g.attributes"
+           [title]="a.votes ? a.votes + ' rating' + (a.votes === 1 ? '' : 's') : 'Not rated yet'">
+        <span class="attr-label">{{ a.label }}</span>
+        <div class="bar"><div class="fill" [ngClass]="band(a)" [style.width.%]="pct(a)"></div></div>
+        <span class="attr-value" [class.muted]="a.value == null">
+          {{ a.value != null ? (a.value | number:'1.0-1') : '–' }}
+        </span>
+      </div>
+    </div>
+  </div>
+  <p class="hint" *ngIf="data.overall == null">No detailed ratings yet.</p>
+</ng-container>

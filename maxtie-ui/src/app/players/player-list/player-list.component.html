@@ -1,19 +1,48 @@
 <div class="page">
   <div class="page-header">
     <h2>Players</h2>
+    <span class="spacer"></span>
+    <mat-button-toggle-group [value]="view" (change)="setView($event.value)" aria-label="View mode" hideSingleSelectionIndicator>
+      <mat-button-toggle value="grid"><mat-icon>grid_view</mat-icon> Cards</mat-button-toggle>
+      <mat-button-toggle value="list"><mat-icon>view_list</mat-icon> List</mat-button-toggle>
+    </mat-button-toggle-group>
   </div>
 
-  <mat-form-field appearance="outline" class="search">
-    <mat-label>Search players</mat-label>
-    <mat-icon matPrefix>search</mat-icon>
-    <input matInput [formControl]="searchCtrl" placeholder="Name" />
-  </mat-form-field>
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <form (submit)="$event.preventDefault(); applyFilters()" class="filters">
+        <mat-form-field appearance="outline" class="search">
+          <mat-label>Search players</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput [formControl]="searchCtrl" name="search" placeholder="Name" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Position</mat-label>
+          <mat-select [formControl]="positionCtrl">
+            <mat-option value="">Any position</mat-option>
+            <mat-option *ngFor="let pos of positions" [value]="pos">
+              <mat-icon class="pos-icon" [fontSet]="positionIcon(pos).fontSet">{{ positionIcon(pos).name }}</mat-icon>
+              {{ pos }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+        <div class="filter-actions">
+          <button mat-flat-button class="accent-btn" type="submit">
+            <mat-icon>filter_list</mat-icon> Apply
+          </button>
+          <button mat-stroked-button type="button" (click)="clearFilters()">
+            <mat-icon>refresh</mat-icon> Reset
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
 
   <ng-container *ngIf="page$ | async as page; else loading">
-    <div class="player-grid">
+    <div class="player-grid" *ngIf="view === 'grid'">
       <mat-card class="player-card" *ngFor="let p of page.items" [routerLink]="['/app/players', p.id]">
         <mat-card-content>
-          <img *ngIf="p.photo" [src]="p.photo" class="avatar" alt="avatar" />
+          <img *ngIf="p.photo" [src]="p.photo" class="avatar" alt="avatar" [style.object-position]="p.photoPosition || '50% 50%'" />
           <mat-icon *ngIf="!p.photo" class="avatar-placeholder">account_circle</mat-icon>
           <div class="info">
             <div class="name">{{ p.name }}</div>
@@ -25,6 +54,57 @@
             <ng-template #noRating><div class="rating no-rating">No ratings yet</div></ng-template>
           </div>
         </mat-card-content>
+      </mat-card>
+      <p *ngIf="page.total === 0" class="empty">No players found.</p>
+    </div>
+
+    <div class="player-list" *ngIf="view === 'list'">
+      <mat-card class="player-row" *ngFor="let p of page.items" [routerLink]="['/app/players', p.id]">
+        <div class="photos">
+          <div class="photo-wrap">
+            <img *ngIf="p.photo" [src]="p.photo" class="photo round" alt="Profile photo" [style.object-position]="p.photoPosition || '50% 50%'" />
+            <mat-icon *ngIf="!p.photo" class="photo-placeholder">account_circle</mat-icon>
+          </div>
+          <div class="photo-wrap" title="Latest football boots">
+            <img *ngIf="p.footballBootsPhoto" [src]="p.footballBootsPhoto" class="photo square" alt="Football boots" [style.object-position]="p.footballBootsPhotoPosition || '50% 50%'" />
+            <mat-icon *ngIf="!p.footballBootsPhoto" class="photo-placeholder">sports_soccer</mat-icon>
+          </div>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <div class="info">
+          <div class="title">{{ p.name }}</div>
+          <div class="meta">
+            <span *ngIf="p.age != null"><mat-icon>cake</mat-icon> {{ p.age }} y/o</span>
+            <span *ngIf="p.preferredPositions?.length; else noPos" class="positions">
+              <span class="pos" *ngFor="let pos of p.preferredPositions" [title]="pos">
+                <mat-icon [fontSet]="positionIcon(pos).fontSet">{{ positionIcon(pos).name }}</mat-icon> {{ pos }}
+              </span>
+            </span>
+            <ng-template #noPos><span><mat-icon>sports</mat-icon> No position</span></ng-template>
+          </div>
+        </div>
+
+        <div class="stat" title="Matches played">
+          <div class="stat-val">{{ p.stats?.matchesPlayed ?? 0 }}</div>
+          <div class="stat-label">Matches</div>
+        </div>
+        <div class="stat" title="Goals">
+          <div class="stat-val">{{ p.stats?.goals ?? 0 }}</div>
+          <div class="stat-label">Goals</div>
+        </div>
+        <div class="stat" title="Assists">
+          <div class="stat-val">{{ p.stats?.assists ?? 0 }}</div>
+          <div class="stat-label">Assists</div>
+        </div>
+        <div class="stat rating-stat" title="Average rating">
+          <div class="stat-val" *ngIf="p.averageRating != null; else noRating">
+            <mat-icon class="star">star</mat-icon>{{ p.averageRating }}
+          </div>
+          <ng-template #noRating><div class="stat-val muted">–</div></ng-template>
+          <div class="stat-label">Rating<span *ngIf="p.ratingCount"> ({{ p.ratingCount }})</span></div>
+        </div>
       </mat-card>
       <p *ngIf="page.total === 0" class="empty">No players found.</p>
     </div>

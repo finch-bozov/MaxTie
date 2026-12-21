@@ -88,6 +88,7 @@ public class EventService {
      */
     public Page<EventResponse> listFiltered(
         EventStatus status,
+        boolean anyStatus,
         MatchType matchType,
         OffsetDateTime dateFrom,
         OffsetDateTime dateTo,
@@ -99,9 +100,9 @@ public class EventService {
 
         if (status != null) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("status"), status));
-        } else {
+        } else if (!anyStatus) {
             // Default view hides terminal events: only upcoming/ongoing matches are
-            // shown unless the caller explicitly asks for a specific status.
+            // shown unless the caller asks for a specific status or for any status.
             spec = spec.and((root, query, cb) -> root.get("status").in(
                 EventStatus.WILL_BE_PLAYED, EventStatus.ONGOING));
         }
@@ -576,20 +577,20 @@ public class EventService {
 
     public EventResponse toResponse(Event e) {
         List<PlayerResponse> players = e.getPlayers().stream()
-            .map(playerService::toResponse).toList();
+            .map(playerService::toBasicResponse).toList();
         List<EventTeamResponse> teams = e.getTeams().stream()
             .sorted(Comparator.comparing(EventTeam::getId))
             .map(t -> new EventTeamResponse(
                 t.getId(), t.getName(), t.getSide(),
                 t.getTeam() != null ? t.getTeam().getId() : null,
-                t.getPlayers().stream().map(playerService::toResponse).toList(),
+                t.getPlayers().stream().map(playerService::toBasicResponse).toList(),
                 t.getGuestPlayers() != null ? List.of(t.getGuestPlayers()) : List.of()
             )).toList();
         // Reflect the clock-accurate status even if the scheduler hasn't run yet.
         EventStatus effectiveStatus = computeStatus(e.getStatus(), e.getDatetime(), OffsetDateTime.now());
         Long createdById = e.getCreatedBy() != null ? e.getCreatedBy().getId() : null;
         List<PlayerResponse> waitlist = waitlistRepository.findByEventIdOrderByJoinedAtAsc(e.getId()).stream()
-            .map(w -> playerService.toResponse(w.getPlayer()))
+            .map(w -> playerService.toBasicResponse(w.getPlayer()))
             .toList();
         String derivedResult = derivedScore(e);
         return new EventResponse(

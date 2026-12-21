@@ -7,7 +7,8 @@
   <mat-card>
     <mat-card-content class="profile-content">
       <div class="avatar-col">
-        <img *ngIf="player.photo" [src]="player.photo" class="avatar-img" alt="avatar" />
+        <img *ngIf="player.photo" [src]="player.photo" class="avatar-img" alt="avatar"
+             [style.object-position]="player.photoPosition || '50% 50%'" />
         <mat-icon *ngIf="!player.photo" class="avatar-icon">account_circle</mat-icon>
       </div>
       <div class="info-col">
@@ -36,12 +37,17 @@
         <div class="section" *ngIf="player.preferredPositions?.length">
           <div class="section-label">Preferred Positions</div>
           <mat-chip-set>
-            <mat-chip *ngFor="let pos of player.preferredPositions">{{ pos }}</mat-chip>
+            <mat-chip *ngFor="let pos of player.preferredPositions">
+              <mat-icon matChipAvatar [fontSet]="positionIcon(pos).fontSet">{{ positionIcon(pos).name }}</mat-icon>
+              {{ pos }}
+            </mat-chip>
           </mat-chip-set>
         </div>
       </div>
     </mat-card-content>
   </mat-card>
+
+  <app-player-profile-panel [playerId]="player.id" />
 
   <!-- Football boots (read-only) -->
   <mat-card class="boots-card" *ngIf="player.footballBootsPhoto || bootsArchive.length">
@@ -49,7 +55,8 @@
       <div class="section-label big">Football Boots</div>
       <div class="boots-current">
         <div class="boots-photo">
-          <img *ngIf="player.footballBootsPhoto" [src]="player.footballBootsPhoto" alt="Current boots" />
+          <img *ngIf="player.footballBootsPhoto" [src]="player.footballBootsPhoto" alt="Current boots"
+               [style.object-position]="player.footballBootsPhotoPosition || '50% 50%'" />
           <div *ngIf="!player.footballBootsPhoto" class="boots-empty">
             <mat-icon>ice_skating</mat-icon>
             <span>No boots photo yet</span>
@@ -87,6 +94,11 @@
           <mat-icon class="stat-icon assists">handshake</mat-icon>
           <span class="stat-value">{{ stats.assists }}</span>
           <span class="stat-label">Assists</span>
+        </div>
+        <div class="stat-box">
+          <mat-icon class="stat-icon clean-sheets">shield</mat-icon>
+          <span class="stat-value">{{ stats.cleanSheets }}</span>
+          <span class="stat-label">Clean Sheets</span>
         </div>
         <div class="stat-box">
           <mat-icon class="stat-icon yellow">style</mat-icon>

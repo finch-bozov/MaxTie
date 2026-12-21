@@ -8,6 +8,7 @@ public record PlayerStatsResponse(
     long matchesPlayed,
     long goals,
     long assists,
+    long cleanSheets,
     long yellowCards,
     long redCards,
     long subbedIn,

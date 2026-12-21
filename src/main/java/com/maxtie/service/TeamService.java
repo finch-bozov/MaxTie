@@ -115,7 +115,7 @@ public class TeamService {
             t.getLogo(),
             t.getCreatedBy() != null ? t.getCreatedBy().getId() : null,
             t.isOpenForApplications(),
-            t.getPlayers().stream().map(playerService::toResponse).toList()
+            t.getPlayers().stream().map(playerService::toBasicResponse).toList()
         );
     }
 }

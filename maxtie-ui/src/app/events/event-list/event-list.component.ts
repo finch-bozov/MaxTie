@@ -18,6 +18,9 @@ import { EventService } from '../../core/services/event.service';
 import { PlayerService } from '../../core/services/player.service';
 import { Event, EventStatus, MatchType, Page } from '../../core/models/models';
 
+/** Sentinel form value for the "Any status" option (empty string = default active view). */
+const ANY_STATUS = 'ANY';
+
 @Component({
   selector: 'app-event-list',
   standalone: true,
@@ -32,6 +35,7 @@ export class EventListComponent implements OnInit {
   pageSize = 10;
   page = 0;
 
+  readonly anyStatus = ANY_STATUS;
   statuses: EventStatus[] = ['Will Be Played', 'Ongoing', 'Finished', 'Cancelled'];
   matchTypes: MatchType[] = ['6v6', '9v9', '10v10', '11v11'];
 
@@ -50,6 +54,26 @@ export class EventListComponent implements OnInit {
     private router: Router
   ) {
     this.filterForm = this.fb.group({ status: [''], matchType: [''], dateFrom: [null as Date | null], dateTo: [null as Date | null], registeredFor: [false] });
+  }
+
+  /**
+   * Default [from, to] window for a status, so the server query stays date-bounded.
+   * - Finished: looks back 1 day (ending now).
+   * - Active (empty status: upcoming & ongoing): now −2h .. now +7 days, to show
+   *   the week's upcoming matches by default.
+   * - Any other specific status: a tight window around now (−2h .. +2h).
+   */
+  private defaultRange(status: string): { from: Date; to: Date } {
+    const now = new Date();
+    const HOUR = 3600_000, DAY = 24 * HOUR;
+    if (status === 'Finished') {
+      return { from: new Date(now.getTime() - DAY), to: now };
+    }
+    if (status === '') {
+      // Active view: upcoming & ongoing over the next week.
+      return { from: new Date(now.getTime() - 2 * HOUR), to: new Date(now.getTime() + 7 * DAY) };
+    }
+    return { from: new Date(now.getTime() - 2 * HOUR), to: new Date(now.getTime() + 2 * HOUR) };
   }
 
   /** True if the current user is in the event's player list. */
@@ -76,15 +100,22 @@ export class EventListComponent implements OnInit {
     // back (browser back navigation re-reads these params).
     this.hydrateFromQueryParams(this.route.snapshot.queryParamMap);
 
+    // Changing the status resets the date window to that status's default.
+    this.filterForm.get('status')!.valueChanges.subscribe((status: string) => {
+      const { from, to } = this.defaultRange(status ?? '');
+      this.filterForm.patchValue({ dateFrom: from, dateTo: to }, { emitEvent: false });
+    });
+
     this.page$ = this.reload$.pipe(
       switchMap(() => {
         const { status, matchType, dateFrom, dateTo, registeredFor } = this.filterForm.value;
         return this.eventService.list(
           {
-            status: (status || undefined) as any,
+            status: (status && status !== ANY_STATUS ? status : undefined) as any,
+            anyStatus: status === ANY_STATUS,
             matchType: (matchType || undefined) as any,
             dateFrom: dateFrom ? new Date(dateFrom).toISOString() : undefined,
-            dateTo: dateTo ? this.endOfDay(dateTo) : undefined,
+            dateTo: dateTo ? new Date(dateTo).toISOString() : undefined,
             registeredFor: !!registeredFor,
           },
           this.page, this.pageSize
@@ -96,11 +127,14 @@ export class EventListComponent implements OnInit {
   /** Populate the filter form + paging from URL query params (no reload trigger). */
   private hydrateFromQueryParams(qp: import('@angular/router').ParamMap) {
     const parseDate = (v: string | null) => (v ? new Date(v) : null);
+    const status = qp.get('status') ?? '';
+    const def = this.defaultRange(status);
+    // Dates are mandatory: fall back to the status default when absent from the URL.
     this.filterForm.setValue({
-      status: qp.get('status') ?? '',
+      status,
       matchType: qp.get('matchType') ?? '',
-      dateFrom: parseDate(qp.get('dateFrom')),
-      dateTo: parseDate(qp.get('dateTo')),
+      dateFrom: parseDate(qp.get('dateFrom')) ?? def.from,
+      dateTo: parseDate(qp.get('dateTo')) ?? def.to,
       registeredFor: qp.get('registeredFor') === 'true',
     }, { emitEvent: false });
     const page = Number(qp.get('page'));
@@ -129,17 +163,26 @@ export class EventListComponent implements OnInit {
     });
   }
 
-  /** Treat the "To" date as inclusive of the whole day. */
-  private endOfDay(d: Date): string {
-    const end = new Date(d);
-    end.setHours(23, 59, 59, 999);
-    return end.toISOString();
-  }
-
   private load() { this.reload$.next(); }
 
-  applyFilters() { this.page = 0; this.syncQueryParams(); this.load(); }
-  clearFilters() { this.filterForm.reset({ status: '', matchType: '', dateFrom: null, dateTo: null, registeredFor: false }); this.applyFilters(); }
+  /** Both dates are required before the list will load. */
+  get datesValid(): boolean {
+    const { dateFrom, dateTo } = this.filterForm.value;
+    return !!dateFrom && !!dateTo;
+  }
+
+  applyFilters() {
+    if (!this.datesValid) return;
+    this.page = 0; this.syncQueryParams(); this.load();
+  }
+  clearFilters() {
+    const def = this.defaultRange('');
+    this.filterForm.reset(
+      { status: '', matchType: '', dateFrom: def.from, dateTo: def.to, registeredFor: false },
+      { emitEvent: false }
+    );
+    this.applyFilters();
+  }
   onPage(e: PageEvent) { this.page = e.pageIndex; this.pageSize = e.pageSize; this.syncQueryParams(); this.load(); }
 
   statusClass(status: EventStatus) {

@@ -46,6 +46,12 @@
   <div class="section-label">Rate teammates (1-10)</div>
   <div class="rating-row" *ngFor="let r of rows">
     <span class="player-name">{{ r.player.name }}</span>
+    <button mat-stroked-button type="button" class="detail-btn" [disabled]="r.noShow"
+            (click)="openDetailed(r)" [class.has-detail]="attrCount(r) > 0"
+            [title]="attrCount(r) ? attrCount(r) + ' attributes rated' : 'Optional: rate individual attributes (1-20)'">
+      <mat-icon>{{ attrCount(r) ? 'fact_check' : 'tune' }}</mat-icon>
+      Detailed<span *ngIf="attrCount(r)">&nbsp;({{ attrCount(r) }})</span>
+    </button>
     <mat-form-field appearance="outline" class="rating-select">
       <mat-label>Rating</mat-label>
       <mat-select [(ngModel)]="r.rating" [disabled]="r.noShow">

@@ -33,3 +33,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Full DB dump contains real password hashes + emails — do not commit
+db/dumps/maxtie_full.sql.gz

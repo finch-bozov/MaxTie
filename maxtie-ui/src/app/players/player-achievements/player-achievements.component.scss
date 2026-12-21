@@ -1,0 +1,40 @@
+.ach-summary { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px; }
+
+.ach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 14px;
+}
+
+.ach {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2, rgba(128, 128, 128, 0.06));
+  text-align: center;
+}
+
+.ach-icon { font-size: 34px; width: 34px; height: 34px; }
+.ach-name { font-size: 0.8rem; font-weight: 600; line-height: 1.15; }
+
+/* Locked: greyed out. */
+.ach.locked { opacity: 0.45; }
+.ach.locked .ach-icon,
+.ach.locked .ach-name { color: var(--text-faint); filter: grayscale(1); }
+
+/* Earned: full color, subtle accent. */
+.ach.earned {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: var(--accent-soft);
+}
+.ach.earned .ach-icon { color: var(--accent); }
+.ach.earned .ach-name { color: var(--text); }
+
+.empty { color: var(--text-muted); font-size: 0.85rem; }
+
+/* Preserve the newline between the condition and the "Achieved at" line. */
+::ng-deep .ach-tooltip { white-space: pre-line; }

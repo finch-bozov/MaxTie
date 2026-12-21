@@ -30,4 +30,29 @@ public interface EventFeedbackRepository extends JpaRepository<EventFeedback, Lo
         WHERE r.ratedPlayer.id = :playerId AND r.rating IS NOT NULL
     """)
     long ratingCountForPlayer(@Param("playerId") Long playerId);
+
+    /**
+     * Bulk rating rollup for all players at once: rows of
+     * [ratedPlayerId, avgRating, ratingCount]. One query instead of two per player.
+     */
+    @Query("""
+        SELECT r.ratedPlayer.id, AVG(r.rating), COUNT(r.rating)
+        FROM EventFeedbackRating r
+        WHERE r.rating IS NOT NULL
+        GROUP BY r.ratedPlayer.id
+    """)
+    java.util.List<Object[]> ratingSummaryByPlayer();
+
+    /**
+     * Per-attribute [attribute name, average value, vote count] over every detailed
+     * rating a player has received.
+     */
+    @Query(value = """
+        SELECT a.attribute, AVG(a.value), COUNT(a.value)
+        FROM event_feedback_rating_attributes a
+        JOIN event_feedback_ratings r ON r.id = a.rating_id
+        WHERE r.rated_player_id = :playerId
+        GROUP BY a.attribute
+    """, nativeQuery = true)
+    java.util.List<Object[]> attributeAveragesForPlayer(@Param("playerId") Long playerId);
 }

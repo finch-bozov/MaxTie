@@ -18,6 +18,7 @@
           <mat-label>Status</mat-label>
           <mat-select formControlName="status">
             <mat-option value="">Active (upcoming &amp; ongoing)</mat-option>
+            <mat-option [value]="anyStatus">Any status</mat-option>
             <mat-option *ngFor="let s of statuses" [value]="s">{{ s }}</mat-option>
           </mat-select>
         </mat-form-field>
@@ -30,13 +31,13 @@
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>From</mat-label>
-          <input matInput [matDatepicker]="fromPicker" formControlName="dateFrom" />
+          <input matInput [matDatepicker]="fromPicker" formControlName="dateFrom" required />
           <mat-datepicker-toggle matIconSuffix [for]="fromPicker" />
           <mat-datepicker #fromPicker />
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>To</mat-label>
-          <input matInput [matDatepicker]="toPicker" formControlName="dateTo" />
+          <input matInput [matDatepicker]="toPicker" formControlName="dateTo" required />
           <mat-datepicker-toggle matIconSuffix [for]="toPicker" />
           <mat-datepicker #toPicker />
         </mat-form-field>
@@ -44,7 +45,7 @@
           <mat-checkbox formControlName="registeredFor">
             Registered for
           </mat-checkbox>
-          <button mat-flat-button class="accent-btn" type="submit">
+          <button mat-flat-button class="accent-btn" type="submit" [disabled]="!datesValid">
             <mat-icon>filter_list</mat-icon> Apply
           </button>
           <button mat-stroked-button type="button" (click)="clearFilters()">

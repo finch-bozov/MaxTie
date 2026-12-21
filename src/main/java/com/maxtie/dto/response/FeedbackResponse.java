@@ -1,9 +1,11 @@
 package com.maxtie.dto.response;
 
 import com.maxtie.enums.MatchVibe;
+import com.maxtie.enums.PlayerAttribute;
 import com.maxtie.enums.TeamBalance;
 
 import java.util.List;
+import java.util.Map;
 
 public record FeedbackResponse(
     Long id,
@@ -20,6 +22,7 @@ public record FeedbackResponse(
         Long playerId,
         String playerName,
         Short rating,
-        boolean noShow
+        boolean noShow,
+        Map<PlayerAttribute, Short> attributes
     ) {}
 }

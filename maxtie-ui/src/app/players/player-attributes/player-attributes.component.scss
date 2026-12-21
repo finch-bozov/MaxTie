@@ -1,0 +1,47 @@
+.attributes-card { margin-top: 16px; }
+.header { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-bottom: 12px; }
+.section-label { font-weight: 700; color: var(--text); }
+
+.ovr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 64px;
+  padding: 6px 14px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+/* Secondary (outfield OVR shown beside a GK's primary rating): muted + smaller. */
+.ovr.secondary {
+  background: var(--surface-2, rgba(128, 128, 128, 0.12));
+  color: var(--text-muted);
+  min-width: 56px;
+  padding: 5px 12px;
+}
+.ovr.secondary .ovr-value { font-size: 1.4rem; }
+.ovr-value { font-size: 1.8rem; font-weight: 800; line-height: 1.1; }
+.ovr-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; }
+
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px 32px; }
+.group-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.attr { display: grid; grid-template-columns: 110px 1fr 34px; align-items: center; gap: 10px; margin-bottom: 6px; }
+.attr-label { font-size: 0.9rem; color: var(--text); }
+.attr-value { text-align: right; font-weight: 700; color: var(--text); }
+.attr-value.muted { color: var(--text-faint); font-weight: 400; }
+
+.bar { height: 8px; border-radius: 4px; background: var(--surface-2, rgba(128, 128, 128, 0.2)); overflow: hidden; }
+.fill { height: 100%; border-radius: 4px; }
+.fill.low  { background: #e5534b; }
+.fill.mid  { background: #f5b301; }
+.fill.high { background: #3fb950; }
+
+.hint { color: var(--text-muted); font-size: 0.85rem; margin: 12px 0 0; }

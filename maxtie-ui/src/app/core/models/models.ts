@@ -11,6 +11,7 @@ export interface PlayerStats {
   matchesPlayed: number;
   goals: number;
   assists: number;
+  cleanSheets: number;
   yellowCards: number;
   redCards: number;
   subbedIn: number;
@@ -28,7 +29,9 @@ export interface Player {
   preferredPositions?: string[];
   region?: string;
   photo?: string;
+  photoPosition?: string | null;
   footballBootsPhoto?: string | null;
+  footballBootsPhotoPosition?: string | null;
   roles: PlayerRole[];
   averageRating?: number | null;
   ratingCount?: number;
@@ -42,10 +45,14 @@ export interface BootsPhoto {
   setAt: string;
 }
 
+/** Detailed ratings keyed by attribute (e.g. FIRST_TOUCH), each 1..20. */
+export type AttributeRatings = Record<string, number>;
+
 export interface PlayerRatingInput {
   playerId: number;
   rating: number | null;
   noShow: boolean;
+  attributes?: AttributeRatings;
 }
 
 export interface PlayerRatingOutput {
@@ -53,6 +60,42 @@ export interface PlayerRatingOutput {
   playerName: string;
   rating: number | null;
   noShow: boolean;
+  attributes?: AttributeRatings;
+}
+
+export interface PlayerAttribute {
+  key: string;
+  label: string;
+  /** Average 1..20, null when nobody has rated it yet. */
+  value: number | null;
+  votes: number;
+}
+
+export interface PlayerAttributeGroup {
+  category: string;
+  attributes: PlayerAttribute[];
+}
+
+export interface PlayerAttributes {
+  /** Overall 0..100, null until at least one attribute is rated. */
+  overall: number | null;
+  /** Goalkeeping rating 0..100 for GK players; null for outfielders. */
+  gkRating: number | null;
+  groups: PlayerAttributeGroup[];
+}
+
+export interface Achievement {
+  key: string;
+  label: string;
+  description: string;
+  earned: boolean;
+  goalkeeping: boolean;
+  /** ISO timestamp of first unlock; null if not earned. */
+  unlockedAt: string | null;
+}
+
+export interface PlayerAchievements {
+  achievements: Achievement[];
 }
 
 export interface Feedback {
@@ -192,6 +235,8 @@ export interface EventFilters {
   dateFrom?: string;
   dateTo?: string;
   status?: EventStatus;
+  /** When true (and no status), return events of every status. */
+  anyStatus?: boolean;
   registeredFor?: boolean;
 }
 

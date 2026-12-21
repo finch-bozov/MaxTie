@@ -11,6 +11,7 @@ export class EventService {
   list(filters: EventFilters = {}, page = 0, size = 10) {
     let params = new HttpParams().set('page', page).set('size', size).set('sort', 'datetime,asc');
     if (filters.status)        params = params.set('status', filters.status);
+    if (filters.anyStatus)     params = params.set('anyStatus', true);
     if (filters.matchType)     params = params.set('matchType', filters.matchType);
     if (filters.dateFrom)      params = params.set('dateFrom', filters.dateFrom);
     if (filters.dateTo)        params = params.set('dateTo', filters.dateTo);

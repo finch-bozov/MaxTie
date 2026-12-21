@@ -1,8 +1,11 @@
 package com.maxtie.controller;
 
+import com.maxtie.dto.request.PhotoPositionRequest;
 import com.maxtie.dto.request.SetBootsPhotoRequest;
 import com.maxtie.dto.request.UpdateProfileRequest;
 import com.maxtie.dto.response.BootsPhotoResponse;
+import com.maxtie.dto.response.AchievementsResponse;
+import com.maxtie.dto.response.PlayerAttributesResponse;
 import com.maxtie.dto.response.PlayerResponse;
 import com.maxtie.entity.Player;
 import com.maxtie.service.PlayerService;
@@ -37,6 +40,16 @@ public class PlayerController {
         return ResponseEntity.ok(playerService.get(id));
     }
 
+    @GetMapping("/{id}/attributes")
+    public ResponseEntity<PlayerAttributesResponse> attributes(@PathVariable Long id) {
+        return ResponseEntity.ok(playerService.getAttributes(id));
+    }
+
+    @GetMapping("/{id}/achievements")
+    public ResponseEntity<AchievementsResponse> achievements(@PathVariable Long id) {
+        return ResponseEntity.ok(playerService.getAchievements(id));
+    }
+
     @GetMapping("/me")
     public ResponseEntity<PlayerResponse> me(@AuthenticationPrincipal UserDetails userDetails) {
         return ResponseEntity.ok(playerService.toResponse(playerService.findByUsername(userDetails.getUsername())));
@@ -58,7 +71,17 @@ public class PlayerController {
         @AuthenticationPrincipal UserDetails userDetails
     ) {
         Player player = playerService.findByUsername(userDetails.getUsername());
-        return ResponseEntity.ok(playerService.setBootsPhoto(player, req.url()));
+        return ResponseEntity.ok(playerService.setBootsPhoto(player, req.url(), req.position()));
+    }
+
+    /** Reposition the current boots photo (does not count as a new daily photo). */
+    @PatchMapping("/me/boots/position")
+    public ResponseEntity<PlayerResponse> setBootsPhotoPosition(
+        @RequestBody PhotoPositionRequest req,
+        @AuthenticationPrincipal UserDetails userDetails
+    ) {
+        Player player = playerService.findByUsername(userDetails.getUsername());
+        return ResponseEntity.ok(playerService.setBootsPhotoPosition(player, req.position()));
     }
 
     /** The current user's boots-photo archive (history), newest first. */

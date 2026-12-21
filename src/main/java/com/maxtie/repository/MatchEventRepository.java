@@ -46,4 +46,35 @@ public interface MatchEventRepository extends JpaRepository<MatchEvent, Long> {
     long countSecondaryByPlayerAndKind(@Param("playerId") Long playerId,
                                        @Param("kind") MatchEventKind kind,
                                        @Param("status") EventStatus status);
+
+    /** Goals per team for one event: rows of [eventTeamId, goalCount]. */
+    @Query("""
+        SELECT me.eventTeam.id, COUNT(me)
+        FROM MatchEvent me
+        WHERE me.event.id = :eventId AND me.kind = com.maxtie.enums.MatchEventKind.GOAL
+        GROUP BY me.eventTeam.id
+    """)
+    List<Object[]> goalsByTeamForEvent(@Param("eventId") Long eventId);
+
+    /** Bulk goals ([playerId, count]) across finished matches, primary slot (scorer). */
+    @Query("""
+        SELECT me.primaryPlayer.id, COUNT(me)
+        FROM MatchEvent me
+        WHERE me.primaryPlayer.id IS NOT NULL
+          AND me.kind = :kind AND me.event.status = :status
+        GROUP BY me.primaryPlayer.id
+    """)
+    List<Object[]> primaryCountsByPlayer(@Param("kind") MatchEventKind kind,
+                                         @Param("status") EventStatus status);
+
+    /** Bulk assists ([playerId, count]) across finished matches, secondary slot. */
+    @Query("""
+        SELECT me.secondaryPlayer.id, COUNT(me)
+        FROM MatchEvent me
+        WHERE me.secondaryPlayer.id IS NOT NULL
+          AND me.kind = :kind AND me.event.status = :status
+        GROUP BY me.secondaryPlayer.id
+    """)
+    List<Object[]> secondaryCountsByPlayer(@Param("kind") MatchEventKind kind,
+                                           @Param("status") EventStatus status);
 }

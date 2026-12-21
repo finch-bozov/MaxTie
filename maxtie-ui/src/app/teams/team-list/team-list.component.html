@@ -1,11 +1,17 @@
 <div class="page">
   <div class="page-header">
     <h2>Teams</h2>
+    <span class="spacer"></span>
+    <mat-button-toggle-group [value]="view" (change)="setView($event.value)" aria-label="View mode" hideSingleSelectionIndicator>
+      <mat-button-toggle value="grid"><mat-icon>grid_view</mat-icon> Cards</mat-button-toggle>
+      <mat-button-toggle value="list"><mat-icon>view_list</mat-icon> List</mat-button-toggle>
+    </mat-button-toggle-group>
     <button mat-flat-button routerLink="/app/teams/new">
       <mat-icon>add</mat-icon> New Team
     </button>
   </div>
-  <div class="team-grid" *ngIf="teams$ | async as teams; else loading">
+  <ng-container *ngIf="teams$ | async as teams; else loading">
+  <div class="team-grid" *ngIf="view === 'grid'">
     <mat-card class="team-card" *ngFor="let team of teams" [routerLink]="['/app/teams', team.id]">
       <mat-card-content>
         <img *ngIf="team.logo" [src]="team.logo" class="team-logo" alt="logo" />
@@ -13,9 +19,30 @@
         <div class="team-name">{{ team.name }}</div>
       </mat-card-content>
     </mat-card>
-    <p *ngIf="teams.length === 0 && !error" class="empty">No teams yet.</p>
-    <p *ngIf="error" class="error">{{ error }}</p>
   </div>
+
+  <div class="team-rows" *ngIf="view === 'list'">
+    <mat-card class="team-row" *ngFor="let team of teams" [routerLink]="['/app/teams', team.id]">
+      <img *ngIf="team.logo" [src]="team.logo" class="row-logo" alt="logo" />
+      <mat-icon *ngIf="!team.logo" class="row-logo-placeholder">shield</mat-icon>
+      <div class="divider-v"></div>
+      <div class="info">
+        <div class="title">{{ team.name }}</div>
+        <div class="meta">
+          <span *ngIf="team.openForApplications"><mat-icon>how_to_reg</mat-icon> Open for applications</span>
+          <span *ngIf="!team.openForApplications"><mat-icon>lock</mat-icon> Invite only</span>
+        </div>
+      </div>
+      <div class="stat" title="Players">
+        <div class="stat-val">{{ team.players.length }}</div>
+        <div class="stat-label">Players</div>
+      </div>
+    </mat-card>
+  </div>
+
+  <p *ngIf="teams.length === 0 && !error" class="empty">No teams yet.</p>
+  <p *ngIf="error" class="error">{{ error }}</p>
+  </ng-container>
   <ng-template #loading>
     <p *ngIf="error" class="error">{{ error }}</p>
   </ng-template>

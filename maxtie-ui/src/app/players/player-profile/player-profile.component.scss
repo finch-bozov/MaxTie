@@ -69,13 +69,11 @@
 .archive-date { color: var(--text-muted); font-size: 0.88rem; }
 .stats-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-top: 12px; }
 
-.stat-box:nth-child(1),
-.stat-box:nth-child(2),
-.stat-box:nth-child(3) { grid-column: span 2; }
-.stat-box:nth-child(4),
-.stat-box:nth-child(5) { grid-column: span 3; }
-.stat-box:nth-child(6),
-.stat-box:nth-child(7) { grid-column: span 3; }
+/* Three per row (span 2 of 6); the final two boxes (Subbed In/Out) span 3 so
+   the two of them fill the whole row rather than leaving a third-column gap. */
+.stat-box { grid-column: span 2; }
+.stat-box:nth-child(7),
+.stat-box:nth-child(8) { grid-column: span 3; }
 
 .stat-box {
   display: flex;
@@ -91,6 +89,7 @@
 .stat-box .stat-icon { font-size: 26px; width: 26px; height: 26px; color: var(--text-muted); }
 .stat-box .stat-icon.goals { color: var(--accent); }
 .stat-box .stat-icon.assists { color: var(--info); }
+.stat-box .stat-icon.clean-sheets { color: var(--success, #3fb950); }
 .stat-box .stat-icon.yellow { color: #f5b301; }
 .stat-box .stat-icon.red { color: var(--warn); }
 .stat-box .stat-icon.subin { color: var(--accent); }

@@ -1,0 +1,13 @@
+mat-dialog-content { min-width: 420px; max-width: 680px; }
+.hint { color: var(--text-muted); font-size: 0.85rem; margin: 0 0 8px; }
+.attr-group-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 8px 0 6px;
+}
+.attr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0 10px; }
+.attr-field { width: 100%; }
+.spacer { flex: 1 1 auto; }

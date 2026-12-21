@@ -8,5 +8,6 @@ public record UpdateProfileRequest(
     Integer age,
     String region,
     String[] preferredPositions,
-    String photo
+    String photo,
+    String photoPosition
 ) {}

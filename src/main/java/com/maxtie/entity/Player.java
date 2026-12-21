@@ -42,7 +42,9 @@ public class Player {
 
     private String region;
     private String photo;
+    private String photoPosition;
     private String footballBootsPhoto;
+    private String footballBootsPhotoPosition;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "player_roles", joinColumns = @JoinColumn(name = "player_id"))

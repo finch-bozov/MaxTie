@@ -1,6 +1,30 @@
 <div class="image-upload">
-  <!-- Preview when we have a value -->
-  <div class="preview" *ngIf="value && !uploading">
+  <!-- Framed, repositionable preview (circle/square) -->
+  <div class="preview framed" *ngIf="value && !uploading && shape">
+    <div class="frame" [class.circle]="shape === 'circle'" [class.square]="shape === 'square'"
+         [class.pannable]="canPan"
+         (pointerdown)="onPointerDown($event)"
+         (pointermove)="onPointerMove($event)"
+         (pointerup)="onPointerUp($event)"
+         (pointercancel)="onPointerUp($event)">
+      <img #frameImg [src]="value" [alt]="label" draggable="false"
+           [style.object-position]="objectPosition" (load)="onFrameImgLoad()" />
+      <div class="pan-hint" *ngIf="canPan">
+        <mat-icon>open_with</mat-icon> Drag to reposition
+      </div>
+    </div>
+    <div class="frame-actions">
+      <button mat-stroked-button type="button" (click)="recenter()" [disabled]="disabled || !canPan">
+        <mat-icon>filter_center_focus</mat-icon> Re-center
+      </button>
+      <button mat-stroked-button type="button" (click)="remove()" [disabled]="disabled">
+        <mat-icon>close</mat-icon> Remove
+      </button>
+    </div>
+  </div>
+
+  <!-- Plain preview (no reposition) -->
+  <div class="preview" *ngIf="value && !uploading && !shape">
     <img [src]="value" [alt]="label" />
     <button mat-icon-button type="button" class="remove" (click)="remove()" [disabled]="disabled"
       aria-label="Remove image">

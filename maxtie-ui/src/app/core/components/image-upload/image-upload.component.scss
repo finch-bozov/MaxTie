@@ -45,3 +45,46 @@
 .error { color: var(--warn); font-size: 0.85rem; margin-top: 6px; }
 
 .dropzone .hint { font-size: 0.75rem; color: var(--text-faint); }
+
+/* ---- Framed, repositionable preview ---- */
+.preview.framed { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+
+.frame {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  user-select: none;
+  touch-action: none;
+}
+.frame.circle { border-radius: 50%; }
+.frame.square { border-radius: var(--radius-sm); }
+.frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;        /* overflow is what makes panning meaningful */
+  display: block;
+  pointer-events: none;
+}
+.frame.pannable { cursor: grab; }
+.frame.pannable:active { cursor: grabbing; }
+
+.pan-hint {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 0;
+  font-size: 0.72rem;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+.pan-hint mat-icon { font-size: 14px; width: 14px; height: 14px; }
+
+.frame-actions { display: flex; gap: 8px; }
+.frame-actions button mat-icon { font-size: 18px; width: 18px; height: 18px; }

@@ -1,6 +1,6 @@
 <mat-card class="player-card" [routerLink]="['/app/players', player.id]">
   <mat-card-content>
-    <img *ngIf="player.photo" [src]="player.photo" class="avatar" alt="avatar" />
+    <img *ngIf="player.photo" [src]="player.photo" class="avatar" alt="avatar" [style.object-position]="player.photoPosition || '50% 50%'" />
     <mat-icon *ngIf="!player.photo" class="avatar-placeholder">account_circle</mat-icon>
     <div class="info">
       <div class="name">{{ player.name }}</div>

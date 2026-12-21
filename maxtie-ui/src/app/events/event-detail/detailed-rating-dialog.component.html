@@ -1,0 +1,22 @@
+<h2 mat-dialog-title>Detailed rating · {{ data.playerName }}</h2>
+<mat-dialog-content>
+  <p class="hint">Rate any attributes you can judge (1-20). Leave the rest empty.</p>
+  <div class="attr-group" *ngFor="let g of groups">
+    <div class="attr-group-title">{{ g.category }}</div>
+    <div class="attr-grid">
+      <mat-form-field appearance="outline" class="attr-field" *ngFor="let a of g.attributes">
+        <mat-label>{{ a.label }}</mat-label>
+        <mat-select [(ngModel)]="attrs[a.key]">
+          <mat-option [value]="null">—</mat-option>
+          <mat-option *ngFor="let n of scale" [value]="n">{{ n }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="clear()">Clear all</button>
+  <span class="spacer"></span>
+  <button mat-button type="button" (click)="ref.close()">Cancel</button>
+  <button mat-flat-button color="primary" type="button" (click)="save()">Done</button>
+</mat-dialog-actions>

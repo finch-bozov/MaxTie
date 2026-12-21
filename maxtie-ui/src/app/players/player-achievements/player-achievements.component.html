@@ -1,0 +1,11 @@
+<ng-container *ngIf="data() as d">
+  <div class="ach-summary">{{ earnedCount(d) }} / {{ d.achievements.length }} earned</div>
+  <div class="ach-grid">
+    <div class="ach" *ngFor="let a of d.achievements" [ngClass]="{ earned: a.earned, locked: !a.earned }"
+         [matTooltip]="tooltip(a)" matTooltipClass="ach-tooltip">
+      <mat-icon class="ach-icon">{{ icon(a.key) }}</mat-icon>
+      <span class="ach-name">{{ a.label }}</span>
+    </div>
+  </div>
+  <p class="empty" *ngIf="d.achievements.length === 0">No achievements available.</p>
+</ng-container>

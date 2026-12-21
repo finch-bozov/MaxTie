@@ -20,7 +20,7 @@
     <ul class="row-list" *ngIf="playersPage() as playersPage">
       <li class="row" *ngFor="let p of playersPage.content">
         <div class="row-main">
-          <img *ngIf="p.photo" [src]="p.photo" class="avatar" alt="" />
+          <img *ngIf="p.photo" [src]="p.photo" class="avatar" alt="" [style.object-position]="p.photoPosition || '50% 50%'" />
           <mat-icon *ngIf="!p.photo" class="avatar-placeholder">account_circle</mat-icon>
           <div class="row-text">
             <span class="name">{{ p.name }}</span>
@@ -89,7 +89,7 @@
       <ul class="row-list">
         <li class="row" *ngFor="let p of selectedTeam.players">
           <div class="row-main">
-            <img *ngIf="p.photo" [src]="p.photo" class="avatar" alt="" />
+            <img *ngIf="p.photo" [src]="p.photo" class="avatar" alt="" [style.object-position]="p.photoPosition || '50% 50%'" />
             <mat-icon *ngIf="!p.photo" class="avatar-placeholder">account_circle</mat-icon>
             <div class="row-text">
               <span class="name">{{ p.name }}</span>

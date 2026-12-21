@@ -41,6 +41,7 @@ public class EventController {
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime dateFrom,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) OffsetDateTime dateTo,
         @RequestParam(defaultValue = "false") boolean registeredFor,
+        @RequestParam(defaultValue = "false") boolean anyStatus,
         @AuthenticationPrincipal UserDetails userDetails,
         Pageable pageable
     ) {
@@ -48,7 +49,7 @@ public class EventController {
             ? playerService.findByUsername(userDetails.getUsername())
             : null;
         return ResponseEntity.ok(
-            eventService.listFiltered(status, matchType, dateFrom, dateTo, registeredFor, player, pageable)
+            eventService.listFiltered(status, anyStatus, matchType, dateFrom, dateTo, registeredFor, player, pageable)
         );
     }
 

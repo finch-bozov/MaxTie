@@ -10,16 +10,19 @@ import { Observable } from 'rxjs';
 import { PlayerService } from '../../core/services/player.service';
 import { NavigationService } from '../../core/services/navigation.service';
 import { Player, BootsPhoto } from '../../core/models/models';
+import { positionIcon } from '../../core/utils/position-icon';
+import { PlayerProfilePanelComponent } from '../player-profile-panel/player-profile-panel.component';
 
 @Component({
   selector: 'app-player-profile',
   standalone: true,
-  imports: [MatCardModule, MatChipsModule, MatIconModule, MatButtonModule, MatDividerModule,
+  imports: [PlayerProfilePanelComponent, MatCardModule, MatChipsModule, MatIconModule, MatButtonModule, MatDividerModule,
     NgFor, NgIf, AsyncPipe, DatePipe],
   templateUrl: './player-profile.component.html',
   styleUrls: ['./player-profile.component.scss']
 })
 export class PlayerProfileComponent implements OnInit {
+  positionIcon = positionIcon;
   player$!: Observable<Player>;
   bootsArchive: BootsPhoto[] = [];
 

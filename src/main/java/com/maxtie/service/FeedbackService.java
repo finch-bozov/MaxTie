@@ -4,6 +4,7 @@ import com.maxtie.dto.request.FeedbackRequest;
 import com.maxtie.dto.response.FeedbackResponse;
 import com.maxtie.entity.*;
 import com.maxtie.enums.EventStatus;
+import com.maxtie.enums.PlayerAttribute;
 import com.maxtie.repository.EventFeedbackRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -99,6 +100,19 @@ public class FeedbackService {
             }
             r.setNoShow(in.noShow());
             r.setRating(in.noShow() ? null : in.rating());
+
+            // Detailed attribute ratings replace any previous set; ignored for no-shows.
+            r.getAttributes().clear();
+            if (!in.noShow() && in.attributes() != null) {
+                for (Map.Entry<PlayerAttribute, Short> a : in.attributes().entrySet()) {
+                    Short value = a.getValue();
+                    if (value == null) continue;
+                    if (value < PlayerAttribute.MIN || value > PlayerAttribute.MAX)
+                        throw new IllegalArgumentException(
+                            a.getKey().getLabel() + " must be between " + PlayerAttribute.MIN + " and " + PlayerAttribute.MAX);
+                    r.getAttributes().put(a.getKey(), value);
+                }
+            }
         }
 
         // Remove ratings for players no longer present in the submission.
@@ -216,7 +230,8 @@ public class FeedbackService {
                 r.getRatedPlayer().getId(),
                 r.getRatedPlayer().getName(),
                 r.getRating(),
-                r.isNoShow()
+                r.isNoShow(),
+                new java.util.LinkedHashMap<>(r.getAttributes())
             )).toList();
         return new FeedbackResponse(
             fb.getId(),

@@ -25,6 +25,16 @@ public interface EventRepository extends JpaRepository<Event, Long>, JpaSpecific
     /** Count of matches a player was registered for that have a given status (e.g. FINISHED). */
     long countByPlayers_IdAndStatus(Long playerId, EventStatus status);
 
+    /** Bulk: [playerId, matchesPlayed] for all players, for a given status. */
+    @org.springframework.data.jpa.repository.Query("""
+        SELECT p.id, COUNT(e)
+        FROM Event e JOIN e.players p
+        WHERE e.status = :status
+        GROUP BY p.id
+    """)
+    List<Object[]> matchesPlayedByPlayer(
+        @org.springframework.data.repository.query.Param("status") EventStatus status);
+
     /**
      * All occurrences belonging to a series identified by its root (parent) event id:
      * the root itself plus every child whose parentEvent is that root.
